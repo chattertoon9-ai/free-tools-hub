@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shizcon — I am here, Fayaz.</title>
+<title>Shizcon AI Agent Rooms — Preview</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { height:100%; }
@@ -225,6 +225,127 @@
   .persona button.active{background:#e8c15a;color:#0a1a33;font-weight:800}
   body.intro .panel,body.intro .circuits{display:none}
   @media(max-width:1180px){.panel{position:static;width:100%;max-width:640px;margin-top:18px}.circuit{position:static;width:auto}.circuits{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.circuit:before{display:none}}
+
+  /* AI Agent Rooms */
+  body.intro .rooms-section, body.intro #roomsBtn { display:none !important; }
+  #roomsBtn{margin-top:18px;cursor:pointer;border:1px solid rgba(45,212,191,.65);background:rgba(45,212,191,.12);color:#a7f3ea;font-weight:800;padding:12px 24px;border-radius:999px;font-size:15px}
+  #roomsBtn:hover{background:rgba(45,212,191,.24);box-shadow:0 0 22px rgba(45,212,191,.28)}
+  .rooms-section{width:100%;max-width:1120px;margin-top:42px;text-align:left;scroll-margin-top:18px}
+  .rooms-head{text-align:center;margin-bottom:18px}
+  .rooms-head h2{font-size:clamp(26px,5vw,40px);color:#fff}
+  .rooms-head h2 span{color:#e8c15a}
+  .rooms-head p{color:rgba(255,255,255,.68);margin-top:8px;font-size:14px;line-height:1.6}
+  .house{position:relative;border:1px solid rgba(232,193,90,.35);border-radius:28px;padding:18px;background:linear-gradient(180deg,rgba(232,193,90,.07),rgba(45,212,191,.04));box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .house:before{content:"SHIZCON HOUSE";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#071426;color:#e8c15a;border:1px solid rgba(232,193,90,.5);padding:5px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:2px;white-space:nowrap}
+  .rooms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+  .room-card{cursor:pointer;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;background:rgba(5,15,32,.78);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;overflow:hidden}
+  .room-card:hover,.room-card:focus{transform:translateY(-3px);border-color:#e8c15a;box-shadow:0 14px 34px rgba(0,0,0,.35),0 0 22px rgba(232,193,90,.18);outline:none}
+  .room-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .room-name{font-weight:800;font-size:15px;line-height:1.3}
+  .room-agent{font-size:12px;color:#a7f3ea;margin-top:3px}
+  .scene{position:relative;height:118px;margin-top:12px;border-radius:16px;background:radial-gradient(220px 110px at 50% 0%,rgba(45,212,191,.18),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);overflow:hidden}
+  .scene:before{content:"";position:absolute;left:0;right:0;bottom:24px;height:1px;background:rgba(232,193,90,.35)}
+  .window{position:absolute;top:12px;right:12px;width:42px;height:34px;border:1px solid rgba(167,243,234,.45);border-radius:7px;background:linear-gradient(135deg,rgba(45,212,191,.25),rgba(232,193,90,.12))}
+  .window:before,.window:after{content:"";position:absolute;background:rgba(167,243,234,.4)}
+  .window:before{left:50%;top:0;bottom:0;width:1px}.window:after{top:50%;left:0;right:0;height:1px}
+  .agent{position:absolute;left:24px;bottom:27px;width:54px;height:76px;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .agent .head{position:absolute;left:8px;top:0;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#e8c15a 48%,#2dd4bf 115%);box-shadow:0 0 20px rgba(232,193,90,.55)}
+  .agent .head:before,.agent .head:after{content:"";position:absolute;top:16px;width:5px;height:7px;border-radius:50%;background:#071426;animation:blinkAgent 4.2s infinite}
+  .agent .head:before{left:11px}.agent .head:after{right:11px}
+  @keyframes blinkAgent{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+  .agent .smile{position:absolute;left:18px;top:23px;width:18px;height:9px;border-bottom:2px solid #071426;border-radius:50%}
+  .agent .body{position:absolute;left:5px;top:38px;width:44px;height:34px;border-radius:18px 18px 8px 8px;background:linear-gradient(135deg,#0f766e,#123a63);border:1px solid rgba(167,243,234,.45)}
+  .agent .arm{position:absolute;top:50px;width:30px;height:7px;border-radius:999px;background:#e8c15a;transform-origin:left center;animation:typeArm .55s ease-in-out infinite alternate}
+  .agent .arm.left{left:34px;transform:rotate(18deg)}
+  .agent .arm.right{left:36px;top:59px;animation-delay:.25s;transform:rotate(8deg)}
+  @keyframes typeArm{from{margin-top:0}to{margin-top:4px}}
+  .desk{position:absolute;left:58px;right:12px;bottom:20px;height:9px;border-radius:5px;background:linear-gradient(90deg,#8a6420,#e8c15a,#8a6420);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+  .desk:before,.desk:after{content:"";position:absolute;top:9px;width:6px;height:18px;background:#5c4315}
+  .desk:before{left:8px}.desk:after{right:8px}
+  .monitor{position:absolute;left:82px;bottom:38px;width:calc(100% - 112px);min-width:92px;height:58px;border:2px solid rgba(45,212,191,.65);border-radius:9px;background:#03101f;padding:7px 8px;box-shadow:0 0 18px rgba(45,212,191,.22)}
+  .monitor:after{content:"";position:absolute;left:50%;bottom:-12px;width:22px;height:10px;transform:translateX(-50%);background:#123a63;clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+  .screen-title{font-size:10px;font-weight:800;color:#e8c15a;line-height:1.35;min-height:27px}
+  .screen-line{height:4px;border-radius:99px;background:rgba(167,243,234,.55);margin-top:5px;animation:screenPulse 1.8s ease-in-out infinite}
+  .screen-line.short{width:62%;animation-delay:.35s}
+  @keyframes screenPulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .room-work{font-size:13px;color:rgba(255,255,255,.78);line-height:1.5;margin-top:12px;min-height:39px}
+  .progress{height:8px;background:rgba(255,255,255,.10);border-radius:999px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:var(--p);border-radius:999px;background:linear-gradient(90deg,#2dd4bf,#e8c15a);animation:progressGlow 2s ease-in-out infinite}
+  @keyframes progressGlow{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.25)}}
+  .room-meta{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.58);margin-top:7px}
+  .open-hint{color:#e8c15a;font-weight:700}
+  .room-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(1,6,16,.82);backdrop-filter:blur(7px)}
+  .room-overlay.open{display:flex}
+  .room-detail{width:min(760px,100%);max-height:92dvh;overflow:auto;border:1px solid rgba(232,193,90,.55);border-radius:26px;background:linear-gradient(160deg,#0a1d38,#040b18);padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.55);text-align:left}
+  .detail-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+  .detail-top h3{font-size:clamp(24px,5vw,36px)} .detail-top p{color:#a7f3ea;margin-top:5px}
+  .close-room{cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;border-radius:50%;width:42px;height:42px;font-size:20px;flex:0 0 auto}
+  .detail-scene{height:190px;margin-top:18px}
+  .detail-scene .agent{left:42px;bottom:42px;transform:scale(1.45);transform-origin:bottom left}
+  .detail-scene .desk{left:112px;bottom:34px}.detail-scene .monitor{left:150px;bottom:62px;width:calc(100% - 205px);height:92px;padding:12px}
+  .detail-scene .screen-title{font-size:16px;min-height:42px}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .detail-box{border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:16px;background:rgba(255,255,255,.04)}
+  .detail-box h4{color:#e8c15a;letter-spacing:1px;font-size:13px;margin-bottom:10px}
+  .detail-box li{margin:0 0 9px 18px;color:rgba(255,255,255,.82);line-height:1.5;font-size:14px}
+  .approval-item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,.10);padding:10px 0;color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}
+  .approval-item:first-of-type{border-top:0}
+  .approval-btn{cursor:pointer;flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;background:#e8c15a;color:#071426;font-weight:800}
+  .detail-note{margin-top:16px;color:rgba(255,255,255,.58);font-size:13px;line-height:1.6}
+  @media(max-width:900px){.rooms-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){
+    .house{padding:12px;border-radius:22px}.rooms-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+    .room-card{padding:10px;border-radius:16px}.room-name{font-size:13px}.room-agent{font-size:11px}
+    .scene{height:104px}.agent{left:8px;transform:scale(.82);transform-origin:bottom left}
+    .desk{left:42px;right:7px}.monitor{left:58px;width:calc(100% - 72px);min-width:66px;height:54px;padding:6px}
+    .screen-title{font-size:9px}.room-work{font-size:11px;min-height:48px}.pill{font-size:8px;padding:3px 6px}
+    .detail-grid{grid-template-columns:1fr}.room-detail{padding:16px}.detail-scene{height:160px}
+    .detail-scene .agent{left:18px;transform:scale(1.15)}.detail-scene .desk{left:82px}.detail-scene .monitor{left:112px;width:calc(100% - 140px);height:80px}
+    .detail-scene .screen-title{font-size:13px}
+  }
+
+
+  /* Asal ghar wala look */
+  .house{margin-top:64px;padding:30px 18px 20px;border:3px solid #6b4a2a;border-radius:10px 10px 18px 18px;background:linear-gradient(180deg,#2a1d14,#171008);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 6px rgba(255,214,150,.06)}
+  .house:before{content:"🏠 SHIZCON HOUSE";top:-58px;background:transparent;border:0;font-size:15px;color:#ffd98a;text-shadow:0 2px 10px #000}
+  .house:after{content:"";position:absolute;left:-24px;right:-24px;top:-42px;height:46px;background:repeating-linear-gradient(115deg,#8a3b2e 0 18px,#6e2c22 18px 36px);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+  .rooms-grid{gap:0;border:2px solid #54381f;background:#3a2817}
+  .room-card{border:0;border-radius:0;padding:12px;background:#20160e;box-shadow:inset 0 0 0 2px #54381f}
+  .room-card:hover{transform:none;box-shadow:inset 0 0 0 3px #e8c15a,0 0 24px rgba(232,193,90,.25)}
+  .scene{height:150px;border-radius:4px;border:2px solid rgba(0,0,0,.45)}
+  .scene .floor{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#7a5230 0 34px,#684326 34px 68px);border-top:3px solid #4c331c}
+  .scene .rug{position:absolute;left:18%;right:18%;bottom:5px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#8a3b2e,#5c241c);opacity:.9}
+  .scene .door{position:absolute;left:6px;top:22px;width:34px;height:94px;border:3px solid #4c331c;border-radius:16px 16px 2px 2px;background:linear-gradient(90deg,#7a4a26,#96602f,#7a4a26)}
+  .scene .door:before{content:"";position:absolute;right:5px;top:48px;width:6px;height:6px;border-radius:50%;background:#ffd98a}
+  .scene .plate{position:absolute;left:2px;top:4px;max-width:92px;padding:3px 7px;border-radius:4px;background:linear-gradient(#ffe6a3,#c99a3f);color:#3a2810;font-size:9px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+  .scene .lamp{position:absolute;top:0;right:74px;width:2px;height:24px;background:#2b2b2b}
+  .scene .lamp:before{content:"";position:absolute;left:-11px;top:22px;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:16px solid #e8c15a}
+  .scene .lamp:after{content:"";position:absolute;left:-26px;top:36px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,rgba(255,217,138,.55),transparent 70%)}
+  .scene .shelf{position:absolute;right:6px;top:58px;width:44px;height:5px;background:#5c3d20;box-shadow:0 14px 0 #5c3d20}
+  .scene .shelf:before{content:"";position:absolute;left:3px;top:-16px;width:7px;height:16px;background:#2dd4bf;box-shadow:9px 2px 0 #e85d26,18px 0 0 #e8c15a,27px 3px 0 #7c3aed}
+  .scene .plant{position:absolute;right:8px;bottom:30px;width:18px;height:16px;background:#a0522d;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+  .scene .plant:before{content:"🌿";position:absolute;left:-7px;top:-24px;font-size:24px}
+  .scene .chair{position:absolute;left:52px;bottom:24px;width:30px;height:42px;border:3px solid #334155;border-bottom:0;border-radius:10px 10px 0 0;background:rgba(51,65,85,.55)}
+  .scene .board{position:absolute;left:46px;top:10px;width:64px;height:40px;border:3px solid #8a6420;border-radius:4px;background:#12352e;color:#a7f3ea;font-size:8px;padding:4px;line-height:1.5}
+  .scene .window{top:10px;right:10px;width:48px;height:44px;border:4px solid #e8dcc3;background:linear-gradient(180deg,#bfe8ff,#fff3c4);box-shadow:-34px 18px 34px rgba(255,240,180,.35)}
+  .scene .window:before,.scene .window:after{background:#e8dcc3}
+  .room-card:nth-child(1) .scene{background:linear-gradient(180deg,#7a4a3a,#5c352a)}
+  .room-card:nth-child(2) .scene{background:linear-gradient(180deg,#315c4d,#234237)}
+  .room-card:nth-child(3) .scene{background:linear-gradient(180deg,#3a4a7a,#2a355c)}
+  .room-card:nth-child(4) .scene{background:linear-gradient(180deg,#6b3a5c,#4c2a42)}
+  .room-card:nth-child(5) .scene{background:linear-gradient(180deg,#7a6230,#5c4a24)}
+  .room-card:nth-child(6) .scene{background:linear-gradient(180deg,#4a5c35,#354228)}
+  .agent{left:78px;bottom:30px;animation:agentWork 9s ease-in-out infinite}
+  @keyframes agentWork{0%,55%,100%{transform:translate(0,0)}65%,85%{transform:translate(-24px,-8px)}}
+  .agent .head{animation:lookScreen 3s ease-in-out infinite}
+  @keyframes lookScreen{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg) translateX(2px)}}
+  .desk{left:112px}.monitor{left:132px;width:calc(100% - 190px)}
+  .corridor{margin-top:0;padding:10px 14px;background:repeating-linear-gradient(90deg,#5c4026 0 44px,#4c331c 44px 88px);border:2px solid #54381f;border-top:0;color:#ffe6a3;font-size:12px;font-weight:800;text-align:center;letter-spacing:1px}
+  .detail-scene{height:230px;background:linear-gradient(180deg,#5c4030,#3a281c)}
+  .detail-scene .agent{left:110px;bottom:36px}
+  .detail-scene .desk{left:170px}.detail-scene .monitor{left:205px;width:calc(100% - 285px)}
+  @media(max-width:560px){.house{padding:24px 8px 12px}.house:after{left:-12px;right:-12px}.rooms-grid{grid-template-columns:1fr 1fr}.scene{height:132px}.agent{left:48px;transform:scale(.78)}.desk{left:82px}.monitor{left:98px;width:calc(100% - 150px)}.scene .board{display:none}.scene .shelf{display:none}}
 </style>
 </head>
 <body class="intro">
@@ -270,6 +391,7 @@
     <button class="form-btn active" data-form="auto" type="button">Auto</button>
   </div>
   <div id="formLabel"></div>
+  <button id="roomsBtn" type="button">🏠 AI Agent Rooms kholo</button>
 
   <div class="ask">
     <div class="ask-row">
@@ -298,9 +420,18 @@
     <div data-room="Video Room" class="stat pending"><div class="name"><span class="dot wait"></span>Video Room<span class="pill pending">PENDING</span></div><div class="state">Aap ki recordings ka intezar</div></div>
   </div>
 
+  
+  <section class="rooms-section" id="agentRooms" aria-label="AI Agent Rooms">
+    <div class="rooms-head">
+      <h2>AI Agent <span>Rooms</span></h2>
+      <p>Asal ghar jaisa naksha — chhat, deewarein, darwaze, khirkiyan aur corridor. Har kamre mein agent desk par kaam karta hai, kabhi khara ho kar board ki taraf jata hai. Room par click karein, andar ka view khulega: agent, aaj ka kaam aur approval queue.</p>
+    </div>
+    <div class="house"><div class="rooms-grid" id="roomsGrid"></div><div class="corridor">🚪 Corridor · Seedhi ↑ · Har darwaze par room ki plate — click karein, andar jayein</div></div>
+  </section>
+
   <p class="note">Ye sirf preview hai — yahan bolne ya likhne se asal kaam abhi shuru nahi hota. PC apps kholna, WhatsApp se bhejna aur OTP dalna web page nahi kar sakta, woh Fayaz ko khud karna hota hai.
   PC apps kholna, WhatsApp se bhejna aur OTP dalna web page nahi kar sakta, woh aap ko khud karna hota hai.
-  Approve karein to is look ko asal system se jor diya jayega.</p>
+  Ye AI Agent Rooms bhi preview hain — asal kaam Spark se connection ke baad hoga. Approve karein to is look ko asal system se jor diya jayega.</p>
 </div>
 
 <script>
@@ -993,5 +1124,71 @@
  ptt.addEventListener('pointerup',function(){ptt.textContent='🎤 Dabaa kar bolen (push-to-talk)';});
 })();
 </script>
+
+<div class="room-overlay" id="roomOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="room-detail">
+    <div class="detail-top"><div><h3 id="detailTitle"></h3><p id="detailAgent"></p></div><button class="close-room" id="closeRoom" type="button" aria-label="Band karo">×</button></div>
+    <div class="scene detail-scene"><div class="floor"></div><div class="rug"></div><div class="door"></div><div class="plate">Room</div><div class="board">Aaj ka plan ✓<br>Approval queue</div><div class="lamp"></div><div class="shelf"></div><div class="plant"></div><div class="chair"></div><div class="window"></div><div class="agent"><div class="head"><div class="smile"></div></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div></div><div class="monitor"><div class="screen-title" id="detailScreen"></div><div class="screen-line"></div><div class="screen-line short"></div></div><div class="desk"></div></div>
+    <div class="detail-grid">
+      <div class="detail-box"><h4>AAJ KA KAAM</h4><ul id="detailTasks"></ul></div>
+      <div class="detail-box"><h4>APPROVAL QUEUE</h4><div id="detailApprovals"></div></div>
+    </div>
+    <p class="detail-note" id="detailNote"></p>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var rooms=[
+    {name:"Social Room",agent:"Social Agent",status:"LIVE",progress:82,screen:"FB groups comments + SSMS post",work:"Roz ki social posting, group comments aur approval ke baad publish.",tasks:["Aaj ke 2 helpful group comments live","SSMS GR Book post live","Kal 11 baje naye comments approval ke liye"],approvals:["Kal ke group comments","Kal 7 baje SSMS aakhri din post"]},
+    {name:"StudyHive Room",agent:"Study Agent",status:"LIVE",progress:76,screen:"Class 9 chapters + indexing",work:"StudyHive9 chapters, notes, PDF aur roz 2 indexing requests.",tasks:["Class 9 Biology CTA/units live","Roz subah 2 indexing requests","Chapter page par units aur topic view live"],approvals:["Held chapter titles ki confirmation","Naye chapter ki approval"]},
+    {name:"Website Room",agent:"Website Agent",status:"LIVE",progress:68,screen:"NutriFuel + Shizcons update",work:"Websites ki design, menu, slider aur live updates sambhalta hai.",tasks:["NutriFuel menu + slider hero live","Shizcon AI menu item live","Assistant page full-page fix jaari"],approvals:["Alasad homepage AdSense jawab ke baad","StudyHive footer Privacy link"]},
+    {name:"Video Room",agent:"Video Agent",status:"PENDING",progress:54,screen:"Class 9 video parts upload",work:"Animated videos, hook thumbnails aur YouTube uploads tayyar karta hai.",tasks:["Biology Part 6 aur Chemistry Parts 1–6 live","Baaki 24 parts kal upload queue mein","Urdu, Sindhi, Pak Studies recordings ka intezar"],approvals:["Fayaz ki 3 recordings","German Lesson 3 upload faisla"]},
+    {name:"du Sales Room",agent:"du Sales Agent",status:"LIVE",progress:63,screen:"du Home Wireless Day 3 post",work:"UAE audience ke liye du packages ki roz post aur groups.",tasks:["Day 1 Home Internet live","Day 2 Business Starter Pro live","Day 3 Home Wireless approval ke liye tayyar"],approvals:["Kal shaam du Day 3 post","UAE group posts ki admin approval"]},
+    {name:"School Outreach Room",agent:"Outreach Agent",status:"PENDING",progress:71,screen:"12 schools aakhri din follow-up",work:"Schools ko SSMS email, follow-up aur WhatsApp links tayyar karta hai.",tasks:["12 schools ko pehli email ja chuki","Kal subah aakhri din follow-up","Reply walon ko follow-up nahi jayega"],approvals:["Follow-up report check karna","Nawabshah WhatsApp links roz 10 bhejna"]}
+  ];
+  var grid=document.getElementById("roomsGrid");
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  rooms.forEach(function(r,i){
+    var card=document.createElement("article");
+    card.className="room-card"; card.tabIndex=0; card.setAttribute("role","button");
+    card.setAttribute("aria-label",r.name+" kholo");
+    card.innerHTML='<div class="room-top"><div><div class="room-name">'+esc(r.name)+'</div><div class="room-agent">'+esc(r.agent)+' kaam kar raha hai</div></div><span class="pill '+(r.status==="LIVE"?"live":"pending")+'">'+r.status+'</span></div>'+
+      '<div class="scene"><div class="floor"></div><div class="rug"></div><div class="door"></div><div class="plate">'+esc(r.name)+'</div><div class="board">Aaj ka plan ✓<br>Approval queue</div><div class="lamp"></div><div class="shelf"></div><div class="plant"></div><div class="chair"></div><div class="window"></div><div class="agent"><div class="head"><div class="smile"></div></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div></div><div class="monitor"><div class="screen-title">'+esc(r.screen)+'</div><div class="screen-line"></div><div class="screen-line short"></div></div><div class="desk"></div></div>'+
+      '<div class="room-work">'+esc(r.work)+'</div><div class="progress"><i style="--p:'+r.progress+'%"></i></div>'+
+      '<div class="room-meta"><span>Progress '+r.progress+'%</span><span class="open-hint">Room kholo →</span></div>';
+    function open(){openRoom(i);}
+    card.addEventListener("click",open);
+    card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    grid.appendChild(card);
+  });
+  var overlay=document.getElementById("roomOverlay");
+  function openRoom(i){
+    var r=rooms[i];
+    document.getElementById("detailTitle").textContent=r.name;
+    document.getElementById("detailAgent").textContent=r.agent+" · Status: "+r.status+" · Progress: "+r.progress+"%";
+    document.getElementById("detailScreen").textContent=r.screen;
+    document.getElementById("detailTasks").innerHTML=r.tasks.map(function(t){return "<li>"+esc(t)+"</li>";}).join("");
+    document.getElementById("detailApprovals").innerHTML=r.approvals.map(function(a){
+      return '<div class="approval-item"><span>'+esc(a)+'</span><button class="approval-btn" type="button">Approve</button></div>';
+    }).join("");
+    document.getElementById("detailNote").textContent="Preview hai, Fayaz — yahan Approve dabane se asal kaam abhi shuru nahi hoga. Asal kaam Spark se connection ke baad hoga, aur har publish se pehle aap ki approval lazmi rahegi.";
+    overlay.classList.add("open");
+    document.body.style.overflow="hidden";
+    document.getElementById("closeRoom").focus();
+  }
+  function closeRoom(){overlay.classList.remove("open");document.body.style.overflow="";}
+  document.getElementById("closeRoom").addEventListener("click",closeRoom);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)closeRoom();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeRoom();});
+  document.getElementById("detailApprovals").addEventListener("click",function(e){
+    if(e.target.classList.contains("approval-btn")) e.target.textContent="Preview ✓";
+  });
+  document.getElementById("roomsBtn").addEventListener("click",function(){
+    document.getElementById("agentRooms").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+})();
+</script>
+
 </body>
 </html>
