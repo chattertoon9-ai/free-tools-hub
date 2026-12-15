@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shizcon AI — Public Chat (Preview)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#e8c15a;--teal:#2dd4bf;--ink:#eef3ff;--muted:#9fb0cc;--card:rgba(255,255,255,.055);--line:rgba(232,193,90,.32)}
+body{background:radial-gradient(900px 600px at 50% -10%,#10264a,#050d1d 55%,#02060f);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(3,8,20,.55);backdrop-filter:blur(8px)}
+.face{flex:0 0 46px;width:46px;height:46px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 38%,#ffe3c2 0 34%,#f2b8c6 55%,#7c3aed 82%,#0a1a33);box-shadow:0 0 18px rgba(232,193,90,.5);animation:breathe 3.2s ease-in-out infinite}
+.face:before{content:"";position:absolute;left:12%;right:12%;top:-4%;height:58%;border-radius:50% 50% 38% 38%;background:radial-gradient(ellipse at 50% 0%,#3b1d12,#120a06 72%);opacity:.92}
+.eye{position:absolute;top:46%;width:5px;height:7px;border-radius:50%;background:#123;box-shadow:0 0 5px var(--teal);z-index:2;animation:blink 4.4s infinite}
+.eye.l{left:34%}.eye.r{right:34%}
+.mouth{position:absolute;left:50%;top:64%;width:14px;height:7px;transform:translateX(-50%);border-bottom:3px solid #b8325f;border-radius:50%;z-index:2}
+.face.talking .mouth{animation:talk .26s ease-in-out infinite alternate}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes talk{from{height:3px}to{height:10px}}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.2px}
+.brand h1 span{color:var(--gold)}
+.brand p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--gold);color:#0a1a33;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:5px 10px;border-radius:999px;white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:18px 14px 10px;scroll-behavior:smooth}
+.wrap{max-width:780px;margin:0 auto}
+.note{background:rgba(232,193,90,.10);border:1px solid rgba(232,193,90,.45);border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.6;color:#ffe9b0;margin-bottom:16px}
+.note b{color:#fff}
+.hello{text-align:center;padding:26px 8px 8px}
+.hello h2{font-size:clamp(24px,6vw,38px);font-weight:800;background:linear-gradient(90deg,#fff,var(--gold),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hello p{color:var(--muted);margin-top:8px;font-size:15px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:20px 0 6px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--gold);background:rgba(232,193,90,.12)}
+.msg{display:flex;gap:10px;margin:16px 0;align-items:flex-start}
+.msg.me{flex-direction:row-reverse}
+.avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800}
+.msg.ai .avatar{background:radial-gradient(circle at 50% 38%,#ffe3c2,#f2b8c6 55%,#7c3aed);color:#0a1a33;box-shadow:0 0 12px rgba(232,193,90,.45)}
+.msg.me .avatar{background:linear-gradient(135deg,var(--teal),#1d6fb8);color:#04202b}
+.bubble{max-width:82%;padding:12px 15px;border-radius:18px;font-size:15.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.msg.ai .bubble{background:var(--card);border:1px solid rgba(255,255,255,.10);border-top-left-radius:6px}
+.msg.me .bubble{background:linear-gradient(135deg,rgba(45,212,191,.22),rgba(29,111,184,.28));border:1px solid rgba(45,212,191,.4);border-top-right-radius:6px}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(3,8,20,.6);border-top:1px solid rgba(255,255,255,.08)}
+.composer{max-width:780px;margin:0 auto}
+.bar{display:flex;align-items:flex-end;gap:8px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:26px;padding:7px 7px 7px 18px}
+.bar:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,193,90,.15)}
+textarea{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;resize:none;max-height:130px;padding:9px 0;line-height:1.45}
+textarea::placeholder{color:var(--muted)}
+.iconbtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink);font-size:19px;cursor:pointer}
+.iconbtn.on{background:rgba(45,212,191,.25);border-color:var(--teal)}
+#sendBtn{background:linear-gradient(135deg,var(--gold),#c9972f);color:#0a1a33;border:0;font-weight:800}
+#sendBtn:disabled{opacity:.45}
+.under{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.under button{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-decoration:underline}
+@media(max-width:520px){.bubble{max-width:88%}.brand p{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="face" id="face"><span class="eye l"></span><span class="eye r"></span><span class="mouth"></span></div>
+  <div class="brand"><h1>Shizcon <span>AI</span></h1><p>Har kisi ke liye — sawal poochho, jawab pao · Roman Urdu / اردو / English</p></div>
+  <span class="badge">PREVIEW</span>
+</header>
+
+<main id="scroll">
+  <div class="wrap">
+    <div class="note"><b>Preview hai — demo jawab local hain, asal AI abhi juda nahi.</b>
+    Asal jawab ke liye mehfooz backend chahiye: API key public page mein <b>nahi</b> lag sakti, koi bhi chura lega.
+    Key Supabase Edge Function mein mehfooz rahegi — Fayaz ko sirf key wahan secure tareeqay se dalni hogi, <b>chat mein kabhi nahi</b>. Us ke baad yehi chat asal jawab degi.</div>
+
+    <div class="hello" id="hello">
+      <h2>Assalam-o-Alaikum! Main Shizcon AI hoon</h2>
+      <p>Kuch bhi poochhein — likh kar ya mic se bol kar.<br>Ask anything — type or speak.</p>
+      <div class="chips">
+        <button class="chip">Shizcon kya hai?</button>
+        <button class="chip">School software ki maloomat do</button>
+        <button class="chip">StudyHive par Class 9 notes kahan hain?</button>
+        <button class="chip">du Home Internet package batao</button>
+      </div>
+    </div>
+
+    <div id="chat"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="composer">
+    <div class="bar">
+      <textarea id="input" rows="1" placeholder="Sawal likhein… / Ask anything…" aria-label="Sawal likhein"></textarea>
+      <button class="iconbtn" id="micBtn" title="Bol kar poochhein" aria-label="Bol kar poochhein">🎤</button>
+      <button class="iconbtn" id="sendBtn" title="Bhejein" aria-label="Bhejein">➤</button>
+    </div>
+    <div class="under">
+      <span id="status">Demo mode — jawab is page ke andar se ate hain</span>
+      <span><button id="voiceBtn" type="button">🔊 Awaaz: OFF</button> · <button id="clearBtn" type="button">Chat saaf karo</button></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const chat=document.getElementById("chat"),input=document.getElementById("input"),
+sendBtn=document.getElementById("sendBtn"),micBtn=document.getElementById("micBtn"),
+voiceBtn=document.getElementById("voiceBtn"),statusEl=document.getElementById("status"),
+face=document.getElementById("face"),scrollEl=document.getElementById("scroll"),
+hello=document.getElementById("hello");
+let voiceOn=false;
+
+/* ---- Demo jawab (local) — asal backend judne par ye hissa API call se badlega ---- */
+const DEMO=[
+ {k:["shizcon kya","shizcon hai","who are you","tum kaun","آپ کون"],a:"Shizcon Enterprises ek Pakistani digital company hai — school management software (SSMS), websites, StudyHive parhai ka blog aur social media services. Main Shizcon AI hoon, aap ke sawalon ke jawab ke liye."},
+ {k:["school","ssms","software","gr book","attendance"],a:"SSMS (Shizcon School Management System) mein GR Book, attendance, results, fees aur notices ek hi jagah hain. Live demo: shizcon.github.io/ssms — tafseel ke liye WhatsApp 0339 4040283."},
+ {k:["studyhive","class 9","notes","chapter","parhai","پڑھائی"],a:"StudyHive9 par Sindh Board Class 9–12 ke notes, videos aur PDF hain: studyhive9.blogspot.com — Class 9 Biology, Chemistry, Physics, Maths, English aur Islamiat ke Chapter 1 videos live hain."},
+ {k:["du ","internet","package","wireless","business starter"],a:"du packages (UAE): Home Internet Starter AED 311/month (250 Mbps), Basic AED 343 (800 Mbps); Business Starter Pro AED 199.50/month pehle 6 mahine. Rabta: 056 322 6631."},
+ {k:["website","web site","page banao"],a:"Shizcon websites bhi banata hai — school, restaurant, hotel, salon, tailor waghera ke liye. Apni zaroorat bataein, demo draft tayyar kar diya jayega."},
+ {k:["salam","assalam","hello","hi ","السلام"],a:"Wa-Alaikum-Assalam! Main Shizcon AI hoon. School software, StudyHive notes, du packages ya website — kis cheez ki maloomat chahiye?"},
+ {k:["price","qeemat","rate","kitne"],a:"Qeemat kaam ke hisab se hoti hai, main andaza nahi lagata. Sahi rate ke liye WhatsApp 0339 4040283 par rabta karein."},
+ {k:["shukriya","thanks","thank"],a:"Khushi hui madad karke! Aur koi sawal ho to poochhein."}
+];
+function demoAnswer(q){
+  const s=" "+q.toLowerCase()+" ";
+  for(const d of DEMO) if(d.k.some(k=>s.includes(k))) return d.a;
+  return "Ye demo preview hai, is liye mera jawab abhi mehdood hai. Asal backend (Supabase Edge Function) judne ke baad main har sawal ka asal jawab dungi. Abhi aap Shizcon, SSMS school software, StudyHive notes ya du packages ke bare mein poochh kar dekhein.";
+}
+
+/* ---- Chat UI ---- */
+function addMsg(text,who){
+  hello.style.display="none";
+  const row=document.createElement("div");row.className="msg "+who;
+  const av=document.createElement("div");av.className="avatar";av.textContent=who==="ai"?"S":"آپ";
+  const bub=document.createElement("div");bub.className="bubble";bub.textContent=text;
+  row.append(av,bub);chat.appendChild(row);
+  scrollEl.scrollTop=scrollEl.scrollHeight;
+  saveHistory();
+  return bub;
+}
+function speak(text){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const vs=speechSynthesis.getVoices();
+  u.voice=vs.find(v=>/^ur/i.test(v.lang))||vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+  u.lang=u.voice?u.voice.lang:"ur-PK";
+  u.onstart=()=>face.classList.add("talking");
+  u.onend=u.onerror=()=>face.classList.remove("talking");
+  speechSynthesis.speak(u);
+}
+let busy=false;
+function ask(){
+  const q=input.value.trim();
+  if(!q||busy)return;
+  busy=true;sendBtn.disabled=true;
+  addMsg(q,"me");input.value="";autoGrow();
+  const bub=addMsg("","ai");
+  bub.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  setTimeout(()=>{
+    const a=demoAnswer(q);
+    bub.textContent=a;saveHistory();
+    scrollEl.scrollTop=scrollEl.scrollHeight;
+    speak(a);
+    busy=false;sendBtn.disabled=false;input.focus();
+  },700+Math.random()*600);
+}
+sendBtn.addEventListener("click",ask);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask();}});
+function autoGrow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,130)+"px";}
+input.addEventListener("input",autoGrow);
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{input.value=c.textContent;ask();}));
+
+/* ---- History (is device par) ---- */
+function saveHistory(){
+  try{
+    const items=[...chat.querySelectorAll(".msg")].map(m=>({
+      who:m.classList.contains("me")?"me":"ai",
+      text:m.querySelector(".bubble").textContent
+    })).filter(x=>x.text);
+    localStorage.setItem("shizcon-public-chat",JSON.stringify(items.slice(-60)));
+  }catch(e){}
+}
+(function restore(){
+  try{
+    const items=JSON.parse(localStorage.getItem("shizcon-public-chat")||"[]");
+    items.forEach(x=>addMsg(x.text,x.who));
+  }catch(e){}
+})();
+document.getElementById("clearBtn").addEventListener("click",()=>{
+  chat.innerHTML="";hello.style.display="";
+  try{localStorage.removeItem("shizcon-public-chat");}catch(e){}
+  statusEl.textContent="Chat saaf ho gayi";
+});
+
+/* ---- Awaaz ON/OFF ---- */
+voiceBtn.addEventListener("click",()=>{
+  voiceOn=!voiceOn;
+  voiceBtn.textContent=voiceOn?"🔊 Awaaz: ON":"🔊 Awaaz: OFF";
+  if(voiceOn)speak("Assalam-o-Alaikum, main Shizcon AI hoon. Sawal poochhein.");
+  else if("speechSynthesis" in window)speechSynthesis.cancel();
+});
+
+/* ---- Mic se bolna ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){micBtn.title="Is browser mein mic nahi chalta, likh kar poochhein";}
+micBtn.addEventListener("click",()=>{
+  if(!SR){statusEl.textContent="Is browser mein bolna nahi chalta — Chrome mein kholein ya likh kar poochhein";return;}
+  const r=new SR();r.lang="ur-PK";r.interimResults=true;
+  micBtn.classList.add("on");statusEl.textContent="Sun rahi hoon… bolen";
+  r.onresult=e=>{
+    input.value=[...e.results].map(x=>x[0].transcript).join("");autoGrow();
+  };
+  r.onend=()=>{micBtn.classList.remove("on");statusEl.textContent="Demo mode — jawab is page ke andar se ate hain";if(input.value.trim())ask();};
+  r.onerror=e=>{
+    micBtn.classList.remove("on");
+    statusEl.textContent=e.error==="not-allowed"?"Mic ki ijazat nahi mili — browser settings mein mic allow karein":"Awaaz samajh nahi ayi, dobara bolen ya likh dein";
+  };
+  r.start();
+});
+input.focus();
+</script>
+</body>
+</html>
