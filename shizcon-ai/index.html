@@ -46,6 +46,17 @@ h2{margin:24px 0 12px;font-size:20px} h2 span{color:#e8c15a}
 .msg.fayaz{background:rgba(45,212,191,.13);border-left:4px solid #2dd4bf}
 .msg.manager{background:rgba(232,193,90,.12);border-left:4px solid #e8c15a}
 .msg.agent{background:rgba(167,139,250,.13);border-left:4px solid #a78bfa}
+.voiceBtn{background:rgba(45,212,191,.18);color:#5eead4;border:1px solid rgba(45,212,191,.5);padding:9px 14px;font-size:13px}
+.voiceBtn.off{background:rgba(255,255,255,.07);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.2)}
+.tasks{display:grid;gap:10px}
+.task{background:rgba(255,255,255,.05);border:1px solid rgba(232,193,90,.3);border-radius:16px;padding:13px 15px}
+.task .tt{font-weight:800;font-size:15.5px;line-height:1.45}
+.task .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;font-size:12.5px}
+.task .meta span{background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px}
+.task .meta .st{background:rgba(45,212,191,.16);color:#5eead4;font-weight:800}
+.task .mu{margin-top:8px;color:#ffe9b0;font-size:14px;line-height:1.5}
+.task .bar{margin-top:9px}
+.empty{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.25);border-radius:16px;padding:16px;color:rgba(255,255,255,.7);line-height:1.55}
 .approval{display:none;background:rgba(232,193,90,.1);border:1px solid #e8c15a;border-radius:18px;padding:16px;margin-top:14px}
 .approval.show{display:block}
 .approval .row{display:flex;gap:10px;margin-top:12px}
@@ -56,8 +67,8 @@ h2{margin:24px 0 12px;font-size:20px} h2 span{color:#e8c15a}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="logo">Shizcon <span>AI Manager</span></div><div class="badge">ASAL QUEUE LIVE</div></div>
-  <div class="warn">✅ Kaam yahan se <b>asal queue</b> mein jata hai. Spark queue check karke kaam concerned agent ko dega, agent ki update yahin dikhegi. Publish / live karne se pehle <b>approval Muse chat mein</b> li jayegi — yahan ka button akela kaafi nahi.</div>
+  <div class="top"><div class="logo">Shizcon <span>AI Manager</span></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="voiceBtn" id="voiceBtn">🔊 Awaaz ON</button><div class="badge">ASAL QUEUE LIVE</div></div></div>
+  <div class="warn">✅ Kaam yahan se <b>asal queue</b> mein jata hai. Spark queue check karke kaam concerned agent ko dega, agent ki update yahin dikhegi. Publish / live karne se pehle <b>approval Muse chat mein</b> li jayegi — yahan ka button akela kaafi nahi.<br>🔊 <b>Awaaz ke liye page par pehli dafa kahin bhi tap karein</b> — browser ka rule hai, tap se pehle awaaz nahi nikalti. Phir Manager har update bol kar sunayegi.</div>
 
   <section class="manager" id="managerCard">
     <div class="face" id="face"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
@@ -81,6 +92,9 @@ h2{margin:24px 0 12px;font-size:20px} h2 span{color:#e8c15a}
     <button data-t="du Home Internet package ki post karo">📶 du package</button>
     <button data-t="Schools ko SSMS email bhejo">🏫 School email</button>
   </div>
+
+  <h2>📋 Mere <span>Kaam</span></h2>
+  <div class="tasks" id="taskList"><div class="empty">Kaam load ho rahe hain…</div></div>
 
   <h2>🏠 Agent <span>Rooms</span></h2>
   <div class="rooms" id="rooms"></div>
@@ -112,11 +126,52 @@ ROOMS.forEach(r=>{
   roomsEl.appendChild(d);
 });
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// ---- Manager ki awaaz ----
+let voiceOn=true,voiceUnlocked=false,pickedVoice=null;
+function pickVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const vs=speechSynthesis.getVoices()||[];
+  pickedVoice=vs.find(v=>/^ur/i.test(v.lang))||vs.find(v=>/urdu/i.test(v.name))
+    ||vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/hindi/i.test(v.name))
+    ||vs.find(v=>/^en/i.test(v.lang))||vs[0]||null;
+  return pickedVoice;
+}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function plainText(html){const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim();}
+function speak(text){
+  if(!voiceOn||!voiceUnlocked||!('speechSynthesis' in window))return;
+  const t=plainText(text); if(!t)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  const v=pickedVoice||pickVoice();
+  if(v){u.voice=v;u.lang=v.lang;}else{u.lang='ur-PK';}
+  u.rate=0.98;u.pitch=1.05;
+  u.onstart=()=>face.classList.add('talking');
+  u.onend=u.onerror=()=>face.classList.remove('talking');
+  speechSynthesis.speak(u);
+}
+function unlockVoice(greet){
+  if(voiceUnlocked)return;
+  voiceUnlocked=true;
+  if('speechSynthesis' in window)speechSynthesis.resume();
+  if(greet&&voiceOn)speak('Assalam o alaikum Fayaz, main Manager hoon. Awaaz chalu ho gayi hai. Kaam bataein, main sahi agent ko forward karke har update bol kar dungi.');
+}
+document.addEventListener('pointerdown',()=>unlockVoice(false),{once:true});
+document.getElementById('voiceBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+document.getElementById('voiceBtn').onclick=e=>{
+  e.stopPropagation();
+  voiceOn=!voiceOn;
+  const b=document.getElementById('voiceBtn');
+  b.textContent=voiceOn?'🔊 Awaaz ON':'🔇 Awaaz OFF';
+  b.classList.toggle('off',!voiceOn);
+  if(voiceOn){voiceUnlocked=false;unlockVoice(true);}
+  else if('speechSynthesis' in window)speechSynthesis.cancel();
+};
 function say(who,text){
   const d=document.createElement('div');d.className='msg '+who;
   d.innerHTML='<b>'+(who==='fayaz'?'Fayaz':who==='manager'?'Manager':'Agent')+':</b> '+text;
   logEl.prepend(d);
-  if(who==='manager'){face.classList.add('talking');setTimeout(()=>face.classList.remove('talking'),1600);}
+  if(who==='manager'){face.classList.add('talking');setTimeout(()=>face.classList.remove('talking'),1600);speak(text);}
 }
 function route(task){
   const t=' '+task.toLowerCase()+' ';
@@ -155,6 +210,24 @@ async function sbLatestTasks(){
   return await res.json();
 }
 const seenUpdates={};
+let taskRows=[];
+function fmtTime(iso){
+  try{return new Date(iso).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})+' PKT';}
+  catch(e){return '';}
+}
+function renderTasks(){
+  const el=document.getElementById('taskList');
+  if(!taskRows.length){el.innerHTML='<div class="empty">Abhi koi kaam nahi hai. Upar Manager ko bol kar ya likh kar kaam dein — kaam yahin list mein dikhega, status aur progress ke saath.</div>';return;}
+  el.innerHTML=taskRows.map(r=>{
+    const pct=Math.max(0,Math.min(100,Number(r.progress)||0));
+    return '<div class="task"><div class="tt">'+esc(r.task_text)+'</div>'
+      +'<div class="meta"><span>🏠 '+esc(r.room||'Room tay nahi')+'</span>'
+      +'<span class="st">● '+esc(r.status||'mila')+(pct?' — '+pct+'%':'')+'</span>'
+      +'<span>🕐 '+esc(fmtTime(r.created_at))+'</span></div>'
+      +(r.manager_update?'<div class="mu"><b>Manager:</b> '+esc(r.manager_update)+'</div>':'')
+      +'<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  }).join('');
+}
 let queueOk=null;
 function roomByName(name){return ROOMS.find(r=>r.name===name)||null;}
 function applyTaskRow(row,announce){
@@ -167,12 +240,9 @@ function applyTaskRow(row,announce){
   const stopped=['roka','stopped','cancelled'].includes(String(row.status||'').toLowerCase());
   el.classList.toggle('active',!done&&!stopped);
   stat.textContent=(done?'✅ ':stopped?'○ ':'● ')+room.agent+' — '+esc(row.status||'mila')+(pct?' ('+pct+'%)':'');
-  const sig=row.status+'|'+pct+'|'+(row.manager_update||'');
-  if(announce && seenUpdates[row.id]!==undefined && seenUpdates[row.id]!==sig && row.manager_update){
-    say('manager','Update ('+esc(room.name)+'): '+esc(row.manager_update));
+  if(announce && row.manager_update){
     mStatus.textContent='● '+room.name+': '+(row.status||'mila')+(pct?' '+pct+'%':'');
   }
-  seenUpdates[row.id]=sig;
   if(String(row.status||'').toLowerCase().includes('approval')){
     document.getElementById('approvalText').textContent=room.agent+' ka kaam "'+row.task_text+'" approval ke intezaar mein hai. Publish/live karne ki approval Muse chat mein dein — yahan se publish nahi hoga.';
     document.getElementById('approval').classList.add('show');
@@ -182,6 +252,16 @@ async function pollQueue(first){
   try{
     const rows=await sbLatestTasks();
     if(queueOk!==true){queueOk=true; if(!first) say('manager','Queue se connection ho gaya ✅');}
+    taskRows=taskRows.filter(r=>String(r.id).startsWith('temp-')).concat(rows); renderTasks();
+    rows.forEach(r=>{
+      const sig=r.status+'|'+(Number(r.progress)||0)+'|'+(r.manager_update||'');
+      if(!first && seenUpdates[r.id]!==undefined && seenUpdates[r.id]!==sig){
+        say('manager','Update — "'+esc(r.task_text)+'" ('+esc(r.room||'')+'): status '+esc(r.status||'mila')
+          +((Number(r.progress)||0)?', progress '+(Number(r.progress)||0)+'%':'')
+          +(r.manager_update?'. '+esc(r.manager_update):''));
+      }
+      seenUpdates[r.id]=sig;
+    });
     const latestByRoom={};
     rows.forEach(r=>{ if(!latestByRoom[r.room]) latestByRoom[r.room]=r; });
     Object.values(latestByRoom).forEach(r=>applyTaskRow(r,!first));
@@ -190,7 +270,7 @@ async function pollQueue(first){
       say('manager','Queue mein aakhri kaam: "'+esc(r.task_text)+'" — '+esc(r.room||'')+', status: '+esc(r.status||'mila')+'.');
     }
   }catch(e){
-    if(queueOk!==false){queueOk=false; say('manager','Queue se rabta nahi ho raha ('+esc(e.message)+'). Internet check karein — kaam bhejna abhi kaam nahi karega jab tak rabta wapas na aye.');}
+    if(queueOk!==false){queueOk=false; if(!taskRows.length)document.getElementById('taskList').innerHTML='<div class="empty">Kaam load nahi ho rahe — internet check karein, list khud dobara try karegi.</div>'; say('manager','Queue se rabta nahi ho raha ('+esc(e.message)+'). Internet check karein — kaam bhejna abhi kaam nahi karega jab tak rabta wapas na aye.');}
   }
 }
 let sending=false;
@@ -199,6 +279,9 @@ async function runTask(task){
   if(!task||sending)return;
   sending=true;
   say('fayaz',esc(task));
+  const tempId='temp-'+Date.now();
+  taskRows.unshift({id:tempId,task_text:task,room:route(task).name,status:'bhej raha hai…',progress:0,manager_update:'Manager queue mein bhej rahi hai…',created_at:new Date().toISOString()});
+  renderTasks();
   mStatus.textContent='● Baat samajh rahi hoon…';
   const room=route(task),el=document.getElementById('room-'+room.id);
   document.querySelectorAll('.room').forEach(x=>x.classList.remove('active'));
@@ -210,9 +293,12 @@ async function runTask(task){
     el.querySelector('.rstat').textContent='● Queue mein gaya — Spark ke check ka intezaar';
     mStatus.textContent='● '+room.name+' — queue mein hai';
     say('manager','Kaam asal queue mein chala gaya ✅ Spark check karke '+esc(room.agent)+' ko dega. Update yahin har 5 second mein dikhegi. Publish se pehle approval Muse chat mein li jayegi.');
-    if(row) seenUpdates[row.id]=row.status+'|0|'+(row.manager_update||'');
+    if(row){seenUpdates[row.id]=row.status+'|0|'+(row.manager_update||'');
+      taskRows=taskRows.map(r=>r.id===tempId?row:r); renderTasks();}
     pollQueue(false);
   }catch(e){
+    taskRows=taskRows.map(r=>r.id===tempId?Object.assign({},r,{status:'nahi gaya ❌',manager_update:'Queue mein nahi gaya — dobara bhejein.'}):r);
+    renderTasks();
     mStatus.textContent='● Queue mein nahi gaya — dobara try karein';
     say('manager','Maazrat Fayaz, kaam queue mein <b>nahi</b> gaya ('+esc(e.message)+'). Kuch forward nahi hua — thodi dair baad dobara bhejein, ya Muse chat mein bata dein.');
   }finally{sending=false;}
@@ -234,14 +320,38 @@ document.getElementById('noBtn').onclick=()=>{
 pollQueue(true);
 setInterval(()=>pollQueue(false),5000);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC_ERR={
+ 'not-allowed':'Mic ki ijazat nahi mili. Browser ki settings mein is site ke liye Microphone Allow karein, phir dobara bolen.',
+ 'service-not-allowed':'Mic ki ijazat band hai. Browser settings mein Microphone Allow karein, ya likh kar bata dein.',
+ 'no-speech':'Awaaz nahi ayi — mic ke qareeb bol kar dobara try karein.',
+ 'audio-capture':'Mic nahi mila. Phone/PC ka mic check karein, ya likh kar bata dein.',
+ 'network':'Internet ki wajah se awaaz samajh nahi ayi — dobara bolen ya likh dein.',
+ 'aborted':'Bolna ruk gaya — dobara mic dabaa kar bolen.',
+ 'language-not-supported':'Urdu awaaz is browser mein nahi chalti — likh kar bata dein.'
+};
 document.getElementById('micBtn').onclick=()=>{
-  if(!SR){say('manager','Is browser mein mic se bolna available nahi hai — likh kar bata dein, ya Chrome mein kholen.');return;}
-  const rec=new SR();rec.lang='ur-PK';rec.interimResults=false;
+  unlockVoice(false);
+  if(!SR){say('manager','Is browser mein mic se bolna available nahi hai — Chrome mein kholen ya likh kar bata dein.');return;}
+  const rec=new SR();rec.lang='ur-PK';rec.interimResults=true;rec.maxAlternatives=1;
   face.classList.add('listening');mStatus.textContent='● Sun rahi hoon… bolen';
-  rec.onresult=e=>{face.classList.remove('listening');runTask(e.results[0][0].transcript);};
-  rec.onerror=()=>{face.classList.remove('listening');mStatus.textContent='● Sunne ke liye tayyar';say('manager','Awaaz saaf nahi ayi — dobara bolen ya likh kar bata dein.');};
-  rec.onend=()=>face.classList.remove('listening');
-  rec.start();
+  let finalText='';
+  rec.onresult=e=>{
+    let interim='';
+    for(const r of e.results){ if(r.isFinal) finalText+=r[0].transcript; else interim+=r[0].transcript; }
+    document.getElementById('taskInput').value=(finalText||interim);
+    mStatus.textContent='● Sun rahi hoon: '+(finalText||interim);
+  };
+  rec.onerror=e=>{
+    face.classList.remove('listening');mStatus.textContent='● Sunne ke liye tayyar';
+    say('manager',MIC_ERR[e.error]||'Awaaz saaf nahi ayi — dobara bolen ya likh kar bata dein.');
+  };
+  rec.onend=()=>{
+    face.classList.remove('listening');
+    const t=finalText.trim();
+    document.getElementById('taskInput').value='';
+    if(t) runTask(t); else mStatus.textContent='● Sunne ke liye tayyar';
+  };
+  try{rec.start();}catch(e){face.classList.remove('listening');say('manager','Mic shuru nahi hua — ek lamha ruk kar dobara dabayein.');}
 };
 </script>
 </body>
