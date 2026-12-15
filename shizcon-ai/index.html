@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shizcon — I am here, Fayaz.</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background: radial-gradient(1200px 800px at 50% 38%, #0a1a33 0%, #050d1d 45%, #02060f 100%);
+    color:#fff;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  #stars { position:fixed; inset:0; z-index:0; }
+  .wrap {
+    position:relative; z-index:2;
+    width:100%; max-width:860px;
+    padding:28px 20px 40px;
+    display:flex; flex-direction:column; align-items:center;
+    text-align:center;
+  }
+  .topbar {
+    width:100%;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .logo {
+    font-size:30px; font-weight:800; letter-spacing:.5px; color:#fff;
+    text-align:left;
+  }
+  .logo span { color:#e8c15a; }
+  .preview-badge {
+    font-size:11px; font-weight:700; letter-spacing:2px;
+    color:#0a1a33; background:#e8c15a;
+    padding:6px 12px; border-radius:999px;
+  }
+  .orb-stage {
+    position:relative;
+    width:min(78vw, 430px); height:min(78vw, 430px);
+    margin-top:18px;
+  }
+  #orb { position:absolute; inset:0; width:100%; height:100%; }
+  .ring {
+    position:absolute; inset:6%;
+    border:1px solid rgba(232,193,90,.55);
+    border-radius:50%;
+    box-shadow:0 0 24px rgba(232,193,90,.15), inset 0 0 24px rgba(45,212,191,.10);
+    animation: ringPulse 5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  .ring2 {
+    position:absolute; inset:0.5%;
+    border:1px solid rgba(45,212,191,.22);
+    border-radius:50%;
+    animation: ringPulse 7s ease-in-out infinite reverse;
+    pointer-events:none;
+  }
+  @keyframes ringPulse {
+    0%,100% { transform:scale(1); opacity:.85; }
+    50% { transform:scale(1.025); opacity:1; }
+  }
+  h1 {
+    margin-top:26px;
+    font-size:clamp(30px, 6vw, 46px);
+    font-weight:700; letter-spacing:.3px;
+  }
+  .sub {
+    margin-top:10px;
+    font-size:clamp(14px, 2.6vw, 17px);
+    color:rgba(255,255,255,.72);
+  }
+  .sub .gold { color:#e8c15a; font-weight:700; }
+  .ask {
+    margin-top:30px; width:100%; max-width:640px;
+  }
+  .ask-row {
+    display:flex; gap:10px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(232,193,90,.35);
+    border-radius:999px;
+    padding:8px 8px 8px 22px;
+    backdrop-filter: blur(6px);
+  }
+  .ask input {
+    flex:1; min-width:0;
+    background:transparent; border:none; outline:none;
+    color:#fff; font-size:16px;
+  }
+  .ask input::placeholder { color:rgba(255,255,255,.45); }
+  .ask button {
+    border:none; cursor:pointer;
+    background:linear-gradient(135deg,#e8c15a,#c9972f);
+    color:#0a1a33; font-weight:800; font-size:15px;
+    padding:12px 26px; border-radius:999px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .ask button:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(232,193,90,.35); }
+  .chips {
+    margin-top:16px;
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+  }
+  .chip {
+    cursor:pointer; font-size:13px;
+    color:rgba(255,255,255,.85);
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.18);
+    padding:8px 14px; border-radius:999px;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .chip:hover { border-color:#2dd4bf; color:#2dd4bf; }
+  #reply {
+    margin-top:22px; min-height:28px;
+    font-size:16px; color:#a7f3ea;
+    max-width:640px; line-height:1.55;
+  }
+  #reply .room { color:#e8c15a; font-weight:800; }
+  .status {
+    margin-top:34px; width:100%; max-width:640px;
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;
+  }
+  .stat {
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:16px; padding:14px 12px; text-align:left;
+  }
+  .stat .name { font-size:13px; font-weight:700; color:#fff; }
+  .stat .state { font-size:12px; color:rgba(255,255,255,.6); margin-top:4px; line-height:1.45; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .dot.on { background:#34d399; box-shadow:0 0 10px #34d399; }
+  .dot.wait { background:#fbbf24; box-shadow:0 0 10px #fbbf24; }
+  .stat.live { border-color:rgba(52,211,153,.45); background:rgba(52,211,153,.06); }
+  .stat.pending { border-color:rgba(251,191,36,.45); background:rgba(251,191,36,.06); }
+  .pill { float:right; font-size:9px; font-weight:800; letter-spacing:1.5px; padding:3px 8px; border-radius:999px; }
+  .pill.live { color:#052e1b; background:#34d399; }
+  .pill.pending { color:#3a2a00; background:#fbbf24; }
+  .voice-btn { margin-top:16px; cursor:pointer; color:#e8c15a; background:rgba(232,193,90,.08);
+    border:1px solid rgba(232,193,90,.5); padding:10px 22px; border-radius:999px;
+    font-size:14px; font-weight:700; transition:all .2s ease; }
+  .voice-btn:hover { background:rgba(232,193,90,.18); box-shadow:0 0 18px rgba(232,193,90,.3); }
+  .voice-btn.speaking { color:#0a1a33; background:#e8c15a; }
+  #reply .cursor { display:inline-block; width:8px; height:15px; background:#2dd4bf;
+    vertical-align:-2px; margin-left:2px; animation:blink .7s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .orb-stage.speaking .ring { animation-duration:1.6s; }
+  .note {
+    margin-top:30px; max-width:640px;
+    font-size:13px; line-height:1.6; color:rgba(255,255,255,.5);
+  }
+
+  /* Teaser intro: pehle sirf orb, phir system khulta hai */
+  body.intro .ask, body.intro .status, body.intro .note, body.intro .voice-btn { display:none; }
+  body.intro .orb-stage { width:min(86vw,520px); height:min(86vw,520px); margin-top:6vh; }
+  .orb-stage { transition:width .8s ease, height .8s ease, margin .8s ease; }
+  #teaserText { margin-top:30px; font-size:clamp(22px,5vw,34px); font-weight:700; color:rgba(255,255,255,.85);
+    opacity:0; transition:opacity .9s ease; min-height:44px; }
+  #teaserText.show { opacity:1; }
+  #teaserText .gold { color:#e8c15a; }
+  #enterBtn { display:none; margin-top:26px; cursor:pointer; border:none;
+    background:linear-gradient(135deg,#e8c15a,#c9972f); color:#0a1a33; font-weight:800; font-size:16px;
+    padding:14px 34px; border-radius:999px; box-shadow:0 8px 28px rgba(232,193,90,.35); }
+  body.intro #enterBtn.ready { display:inline-block; animation:enterIn .8s ease; }
+  @keyframes enterIn { from { opacity:0; transform:translateY(12px);} to { opacity:1; transform:none;} }
+  body:not(.intro) #teaserText, body:not(.intro) #enterBtn { display:none; }
+  .fade-in { animation:enterIn .9s ease both; }
+  /* Mic button */
+  #micBtn { border:1px solid rgba(45,212,191,.55); cursor:pointer; background:rgba(45,212,191,.10);
+    color:#2dd4bf; font-size:18px; width:48px; height:48px; border-radius:50%; flex:0 0 auto;
+    transition:all .2s ease; }
+  #micBtn:hover { background:rgba(45,212,191,.22); }
+  #micBtn.listening { background:#e11d48; border-color:#e11d48; color:#fff;
+    animation:micPulse 1.1s ease-in-out infinite; }
+  @keyframes micPulse { 0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.55);} 50%{box-shadow:0 0 0 14px rgba(225,29,72,0);} }
+  .orb-stage.listening .ring { border-color:rgba(45,212,191,.9); animation-duration:1.2s; }
+  #listenState { margin-top:12px; font-size:14px; color:#2dd4bf; min-height:20px; }
+  .form-btns { margin-top:18px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .form-btn { cursor:pointer; font-size:13px; font-weight:700; color:rgba(255,255,255,.85);
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.20);
+    padding:9px 18px; border-radius:999px; transition:all .2s ease; }
+  .form-btn:hover { border-color:#e8c15a; color:#e8c15a; }
+  .form-btn.active { background:linear-gradient(135deg,#e8c15a,#c9972f); color:#0a1a33; border-color:#e8c15a; }
+  body.intro .form-btns { display:none; }
+  #formLabel { margin-top:10px; font-size:13px; letter-spacing:2px; color:rgba(232,193,90,.85); font-weight:700; min-height:18px; }
+  body.intro #formLabel { display:none; }
+  .stat.flash { border-color:#e8c15a !important; box-shadow:0 0 22px rgba(232,193,90,.45); }
+  .stat { transition:box-shadow .4s ease, border-color .4s ease; }
+  @media (max-width:520px) {
+    .logo { font-size:24px; }
+    .wrap { padding:18px 14px 32px; }
+    .orb-stage { width:min(88vw,430px); height:min(88vw,430px); margin-top:8px; }
+    h1 { margin-top:16px; }
+    .ask-row { padding-left:16px; }
+    .ask button { padding:12px 16px; font-size:14px; }
+    .status { grid-template-columns:repeat(2,1fr); }
+    .chip { font-size:12px; padding:7px 11px; }
+  }
+
+  .wrap{max-width:1320px}
+  .panel{position:fixed;top:86px;width:272px;z-index:3;background:rgba(8,20,40,.72);border:1px solid rgba(45,212,191,.28);border-radius:20px;padding:18px;text-align:left;backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .panel h3{font-size:13px;letter-spacing:2px;color:#2dd4bf;margin-bottom:12px}
+  #worldPanel{left:18px}#chatPanel{right:18px;width:300px}
+  .pick{border:1px solid rgba(232,193,90,.3);border-radius:14px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.04)}
+  .pick b{color:#e8c15a;font-size:14px}.pick p{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;line-height:1.45}
+  .hub{margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;font-size:13px;color:rgba(255,255,255,.7);line-height:1.7}
+  #chatHistory{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .msg{padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;max-width:92%}
+  .msg.me{align-self:flex-end;background:rgba(232,193,90,.18);border:1px solid rgba(232,193,90,.4)}
+  .msg.ai{align-self:flex-start;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.35)}
+  #pttBtn{width:100%;padding:14px;border-radius:999px;border:1px solid rgba(45,212,191,.6);background:rgba(45,212,191,.12);color:#2dd4bf;font-weight:800;cursor:pointer}
+  #pttBtn:active{background:#e11d48;color:#fff}
+  .circuits{position:relative;width:min(92vw,760px);height:0}
+  .circuit{position:absolute;width:168px;background:rgba(8,20,40,.82);border:1px solid rgba(232,193,90,.45);border-radius:16px;padding:12px;text-align:left;z-index:4;box-shadow:0 0 24px rgba(232,193,90,.12)}
+  .circuit b{font-size:13px;letter-spacing:1px;color:#e8c15a}.circuit p{font-size:12px;color:rgba(255,255,255,.7);line-height:1.45;margin-top:4px}
+  .circuit:before{content:"";position:absolute;height:1px;width:90px;background:linear-gradient(90deg,transparent,#2dd4bf);top:50%}
+  .c-memory{left:-40px;top:-430px}.c-memory:before{right:-90px}
+  .c-skills{right:-40px;top:-430px}.c-skills:before{left:-90px;transform:scaleX(-1)}
+  .c-character{left:-40px;top:-190px}.c-character:before{right:-90px}
+  .c-setting{right:-40px;top:-190px}.c-setting:before{left:-90px;transform:scaleX(-1)}
+  .persona{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .persona button{cursor:pointer;font-size:11px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff}
+  .persona button.active{background:#e8c15a;color:#0a1a33;font-weight:800}
+  body.intro .panel,body.intro .circuits{display:none}
+  @media(max-width:1180px){.panel{position:static;width:100%;max-width:640px;margin-top:18px}.circuit{position:static;width:auto}.circuits{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.circuit:before{display:none}}
+</style>
+</head>
+<body class="intro">
+<canvas id="stars"></canvas>
+
+<aside class="panel" id="worldPanel"><h3>AAP KI DUNIYA</h3>
+<div class="pick"><b>1. SSMS Sale — aakhri din kal</b><p>70% OFF kal 16 December raat 11:59 khatam. Subah 12 schools ko follow-up jayega.</p></div>
+<div class="pick"><b>2. du Package post</b><p>Day 2 live ho gaya, kal Day 3 Home Wireless ki approval shaam ko.</p></div>
+<div class="pick"><b>3. Schools follow-up</b><p>Reply walon ko chhor kar baaki schools ko aakhri din email.</p></div>
+<div class="hub"><b style="color:#e8c15a">Visual Hub</b><br>StudyHive chapters · Videos · Websites<br>Social posts · du packages</div></aside>
+<aside class="panel" id="chatPanel"><h3>VOICE CHAT</h3><div id="chatHistory"><div class="msg ai">I am here, Fayaz. Bol kar ya likh kar kaam dein.</div></div>
+<button id="pttBtn" type="button">🎤 Dabaa kar bolen (push-to-talk)</button>
+<div id="chatAsk"></div></aside>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">Shizcon<span>.</span></div>
+    <div class="preview-badge">PREVIEW ONLY</div>
+  </div>
+
+  <div class="orb-stage">
+    <div class="ring2"></div>
+    <div class="ring"></div>
+    <canvas id="orb"></canvas>
+  </div>
+
+  
+<div class="circuits">
+<div class="circuit c-memory"><b>MEMORY</b><p>Fayaz ki yaadein: Shizcon, SSMS sale, StudyHive, du packages — sab yaad rakhta hai.</p></div>
+<div class="circuit c-skills"><b>SKILLS</b><p>SSMS · Social posting · du packages · StudyHive · Websites · Videos</p></div>
+<div class="circuit c-character"><b>CHARACTER</b><p>Shakhsiyat chunein:</p><div class="persona"><button data-p="Assistant" class="active">Assistant</button><button data-p="Mentor">Mentor</button><button data-p="Dost">Best Friend</button></div></div>
+<div class="circuit c-setting"><b>SETTING</b><p>Awaz on · Roman Urdu · Auto roop · Approval pehle, kaam baad mein</p></div>
+</div>
+<div id="teaserText">Coming soon</div>
+  <button id="enterBtn" type="button">System kholo</button>
+  <h1 id="mainH1" style="display:none">I am here, Fayaz.</h1>
+  <p class="sub" id="mainSub" style="display:none">Shizcon ka AI assistant — <span class="gold">bol kar ya likh kar kaam dein, main sambhalta hoon.</span></p>
+  <button class="voice-btn" id="voiceBtn" type="button">🔊 Awaz suno — “I am here, Fayaz”</button>
+
+  <div class="form-btns" id="formBtns">
+    <button class="form-btn" data-form="orb" type="button">Orb</button>
+    <button class="form-btn" data-form="name" type="button">Naam</button>
+    <button class="form-btn" data-form="female" type="button">Female</button>
+    <button class="form-btn active" data-form="auto" type="button">Auto</button>
+  </div>
+  <div id="formLabel"></div>
+
+  <div class="ask">
+    <div class="ask-row">
+      <input id="task" type="text" placeholder="Kaam likhein… masalan: kal ki social post tayyar karo" autocomplete="off">
+      <button id="micBtn" type="button" title="Bol kar kaam dein" aria-label="Bol kar kaam dein">🎤</button>
+      <button id="send" type="button">Bhejo</button>
+    </div>
+    <div class="chips">
+      <span class="chip" data-t="SSMS sale follow-up bhejo">SSMS follow-up</span>
+      <span class="chip" data-t="Aaj ki social post tayyar karo">Social post</span>
+      <span class="chip" data-t="Schools ko email bhejo">Schools email</span>
+      <span class="chip" data-t="du package ki post lagao">du package</span>
+      <span class="chip" data-t="StudyHive chapter video banao">StudyHive video</span>
+      <span class="chip" data-t="Website update karo">Website</span>
+    </div>
+    <div id="listenState"></div>
+    <div id="reply"></div>
+  </div>
+
+  <div class="status">
+    <div data-room="Social Room" class="stat live"><div class="name"><span class="dot on"></span>Social Room<span class="pill live">LIVE</span></div><div class="state">Roz ki posting chal rahi hai</div></div>
+    <div data-room="SSMS Room" class="stat pending"><div class="name"><span class="dot wait"></span>SSMS Room<span class="pill pending">PENDING</span></div><div class="state">Kal aakhri din follow-up</div></div>
+    <div data-room="StudyHive Room" class="stat live"><div class="name"><span class="dot on"></span>StudyHive Room<span class="pill live">LIVE</span></div><div class="state">Chapters aur videos live</div></div>
+    <div data-room="du Packages Room" class="stat live"><div class="name"><span class="dot on"></span>du Packages<span class="pill live">LIVE</span></div><div class="state">UAE posting roz</div></div>
+    <div data-room="Website Room" class="stat live"><div class="name"><span class="dot on"></span>Website Room<span class="pill live">LIVE</span></div><div class="state">NutriFuel design live</div></div>
+    <div data-room="Video Room" class="stat pending"><div class="name"><span class="dot wait"></span>Video Room<span class="pill pending">PENDING</span></div><div class="state">Aap ki recordings ka intezar</div></div>
+  </div>
+
+  <p class="note">Ye sirf preview hai — yahan bolne ya likhne se asal kaam abhi shuru nahi hota. PC apps kholna, WhatsApp se bhejna aur OTP dalna web page nahi kar sakta, woh Fayaz ko khud karna hota hai.
+  PC apps kholna, WhatsApp se bhejna aur OTP dalna web page nahi kar sakta, woh aap ko khud karna hota hai.
+  Approve karein to is look ko asal system se jor diya jayega.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Starfield ---------- */
+  var sc = document.getElementById("stars"), sx = sc.getContext("2d");
+  var stars = [];
+  function sizeStars() {
+    sc.width = window.innerWidth; sc.height = window.innerHeight;
+    stars = [];
+    var n = Math.min(260, Math.floor(sc.width * sc.height / 6500));
+    for (var i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * sc.width,
+        y: Math.random() * sc.height,
+        r: Math.random() * 1.4 + 0.3,
+        p: Math.random() * Math.PI * 2,
+        s: 0.4 + Math.random() * 1.2
+      });
+    }
+  }
+  sizeStars();
+  window.addEventListener("resize", sizeStars);
+
+  /* ---------- Particle orb ---------- */
+  var oc = document.getElementById("orb"), ox = oc.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, CX = 0, CY = 0, R = 0;
+  function sizeOrb() {
+    var rect = oc.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    oc.width = W * DPR; oc.height = H * DPR;
+    ox.setTransform(DPR, 0, 0, DPR, 0, 0);
+    CX = W / 2; CY = H / 2; R = Math.min(W, H) * 0.34;
+  }
+  sizeOrb();
+  window.addEventListener("resize", sizeOrb);
+
+  var N = 1500, pts = [];
+  for (var i = 0; i < N; i++) {
+    // bonded character body: dense core + clear outer shell
+    var core = i >= 950;
+    var t = (i % 950) / 950, phi = Math.acos(1 - 2 * t), theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    pts.push({
+      phi: phi + (Math.random() - 0.5) * (core ? 0.3 : 0.05),
+      theta: theta + (Math.random() - 0.5) * (core ? 0.3 : 0.05),
+      rf: core ? 0.30 + Math.random() * 0.48 : 0.92 + Math.random() * 0.08,
+      gold: Math.random() < 0.55,
+      wob: Math.random() * Math.PI * 2,
+      size: core ? 0.7 + Math.random() * 1.3 : 1.0 + Math.random() * 1.8
+    });
+  }
+  var orbStageEl = document.querySelector(".orb-stage");
+
+  var energy = 0;        // rises when a task is sent
+  var pulse = 0;         // expanding ring after send / voice
+  var mouseX = 0, mouseY = 0, easeX = 0, easeY = 0;
+  window.addEventListener("pointermove", function (e) {
+    mouseX = (e.clientX / window.innerWidth - 0.5);
+    mouseY = (e.clientY / window.innerHeight - 0.5);
+  });
+
+
+  /* ---------- Badalte roop: orb / naam / female / dil / planet / sitara ---------- */
+  var formNames = { orb:"ORB CHARACTER", name:"NAAM", female:"FEMALE CHARACTER", heart:"DIL", planet:"PLANET", star:"SITARA" };
+  var autoSeq = ["orb","name","female","heart","orb","name","female","planet","star"];
+  var curForm = "orb", autoMode = true, autoIdx = 0, formTimer = 0, nameWord = "FAYAZ";
+  var morph = 0, morphFrom = null, morphTo = null, morphStart = 0;
+  var formPts = {};   // form -> array of {x,y} normalized (R units), length N
+  var formLabelEl = null;
+
+  function sampleText(word) {
+    var c = document.createElement("canvas"); c.width = 640; c.height = 200;
+    var g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "900 118px Arial, Helvetica, sans-serif";
+    g.fillText(word, 320, 104);
+    var img = g.getImageData(0, 0, 640, 200).data, pts2 = [];
+    for (var y = 0; y < 200; y += 3) for (var x = 0; x < 640; x += 3) {
+      if (img[(y * 640 + x) * 4 + 3] > 128) pts2.push({ x: (x - 320) / 200, y: (y - 100) / 200 });
+    }
+    return pts2;
+  }
+  function fillFrom(src, jitter) {
+    var out = [];
+    for (var i = 0; i < N; i++) {
+      var q = src[Math.floor(Math.random() * src.length)];
+      out.push({ x: q.x + (Math.random()-0.5)*jitter, y: q.y + (Math.random()-0.5)*jitter, c: q.c });
+    }
+    return out;
+  }
+  function buildForms() {
+    formPts.name = fillFrom(sampleText(nameWord), 0.012);
+    // female: saaf oval chehra, darmiyan maang, kandhon tak lehar-daar baal
+    var f = [], i, u, side, strand;
+    for (i = 0; i < 1150; i++) {          // baal: maang se dono taraf, kandhon tak
+      side = i % 2 ? 1 : -1; strand = Math.pow(Math.random(), 0.8); u = Math.random();
+      var topY = -0.86 + strand * 0.10;
+      var hx = side * (0.06 + strand * 0.52) * Math.min(1, 0.25 + u * 1.6)
+             + Math.sin(u * 7.5 + strand * 9) * 0.055 * u;
+      var hy = topY + u * 1.86;                       // -0.86 .. ~1.0 kandhe
+      if (hy > 0.15) hx += side * (hy - 0.15) * 0.10; // neeche halka phailao
+      // chehre ke andar baal na ayein: inner edge chehre se bahir rakho
+      var faceHalf = 0.40 * Math.sqrt(Math.max(0, 1 - Math.pow((hy + 0.28) / 0.52, 2)));
+      if (hy > -0.80 && hy < 0.25 && Math.abs(hx) < faceHalf + 0.03)
+        hx = side * (faceHalf + 0.03 + strand * 0.16);
+      f.push({ x: hx, y: hy, c: "hair" });
+    }
+    for (i = 0; i < 260; i++) {           // hairline / maang ki saaf lakeer
+      side = i % 2 ? 1 : -1; u = Math.random();
+      var ang = u * Math.PI * 0.52;
+      f.push({ x: side * Math.sin(ang) * 0.42, y: -0.86 + (1 - Math.cos(ang)) * 0.42, c: "hair" });
+    }
+    for (i = 0; i < 1700; i++) {          // chehra: ghana oval, thuddi (chin) patli
+      var v = Math.random() * 2 - 1;                    // -1 matha .. 1 thuddi
+      var half = 0.36 * Math.sqrt(Math.max(0.02, 1 - v * v * 0.82));
+      if (v > 0.35) half *= 1 - (v - 0.35) * 0.55;      // chin taper
+      if (v < -0.55) half *= 1 - (-v - 0.55) * 0.35;    // matha halka gol
+      var fx = (Math.random() * 2 - 1) * half;
+      f.push({ x: fx, y: -0.28 + v * 0.50, c: "face" });
+    }
+    for (i = 0; i < 130; i++) {           // gardan
+      u = Math.random();
+      f.push({ x: (Math.random() - 0.5) * 0.17, y: 0.20 + u * 0.30, c: "face" });
+    }
+    for (i = 0; i < 340; i++) {           // kandhe + neckline curve
+      u = Math.random() * 2 - 1;
+      var sy = 0.52 + Math.abs(u) * 0.34 + Math.random() * 0.16;
+      f.push({ x: u * 0.78, y: sy, c: "dress" });
+    }
+    formPts.female = fillFrom(f, 0.008);
+    // dil
+    var h = [];
+    for (i = 0; i < 1600; i++) {
+      var th = Math.random() * Math.PI * 2, sc2 = Math.sqrt(Math.random());
+      var hx2 = 16 * Math.pow(Math.sin(th), 3);
+      var hy2 = 13 * Math.cos(th) - 5 * Math.cos(2*th) - 2 * Math.cos(3*th) - Math.cos(4*th);
+      h.push({ x: hx2 / 17 * 0.95 * sc2, y: -hy2 / 17 * 0.95 * sc2 - 0.05 });
+    }
+    formPts.heart = fillFrom(h, 0.008);
+    // planet + ring
+    var pl = [];
+    for (i = 0; i < 900; i++) {
+      var a2 = Math.random() * Math.PI * 2, r2 = Math.sqrt(Math.random()) * 0.62;
+      pl.push({ x: Math.cos(a2) * r2, y: Math.sin(a2) * r2 });
+    }
+    for (i = 0; i < 600; i++) {
+      var a3 = Math.random() * Math.PI * 2, r3 = 0.92 + Math.random() * 0.28;
+      pl.push({ x: Math.cos(a3) * r3 * 1.25, y: Math.sin(a3) * r3 * 0.34 + Math.cos(a3) * 0.10 });
+    }
+    formPts.planet = fillFrom(pl, 0.008);
+    // sitara
+    var st2 = [];
+    for (i = 0; i < 1600; i++) {
+      var a4 = Math.random() * Math.PI * 2;
+      var starR = 0.45 + 0.55 * Math.pow(Math.abs(Math.cos(a4 * 2.5)), 0.7);
+      var r4 = Math.sqrt(Math.random()) * starR;
+      st2.push({ x: Math.cos(a4) * r4, y: Math.sin(a4) * r4 - 0.05 });
+    }
+    formPts.star = fillFrom(st2, 0.008);
+  }
+  buildForms();
+
+  function setForm(f, now) {
+    if (f === "name") { nameWord = (nameWord === "SHIZCON") ? "FAYAZ" : "SHIZCON"; formPts.name = fillFrom(sampleText(nameWord), 0.012); }
+    morphFrom = curForm; curForm = f; morphStart = now || performance.now(); morph = 0;
+    energy = Math.max(energy, 0.85); pulse = 1;
+    if (formLabelEl) formLabelEl.textContent = f === "name" ? ("NAAM — " + nameWord) : formNames[f];
+  }
+  document.addEventListener("DOMContentLoaded", function(){});
+  formLabelEl = document.getElementById("formLabel");
+  var formBtnEls = document.querySelectorAll(".form-btn");
+  function markBtns() {
+    for (var i = 0; i < formBtnEls.length; i++) {
+      var bf = formBtnEls[i].getAttribute("data-form");
+      formBtnEls[i].classList.toggle("active", autoMode ? bf === "auto" : bf === curForm);
+    }
+  }
+  for (var fb = 0; fb < formBtnEls.length; fb++) {
+    formBtnEls[fb].addEventListener("click", function () {
+      var bf = this.getAttribute("data-form");
+      if (bf === "auto") { autoMode = true; formTimer = 0; }
+      else { autoMode = false; setForm(bf); }
+      markBtns();
+    });
+  }
+  if (formLabelEl) formLabelEl.textContent = formNames.orb;
+
+  var start = performance.now();
+  function frame(now) {
+    var t = (now - start) / 1000;
+
+    // stars
+    sx.clearRect(0, 0, sc.width, sc.height);
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var a = 0.35 + 0.65 * Math.abs(Math.sin(t * st.s + st.p));
+      sx.globalAlpha = a * 0.9;
+      sx.fillStyle = "#dbeafe";
+      sx.beginPath(); sx.arc(st.x, st.y, st.r, 0, Math.PI * 2); sx.fill();
+    }
+    sx.globalAlpha = 1;
+
+    // orb
+    ox.clearRect(0, 0, W, H);
+    energy *= 0.985;
+    easeX += (mouseX - easeX) * 0.045;   // smooth, slow follow
+    easeY += (mouseY - easeY) * 0.045;
+    var breathe = 1 + 0.038 * Math.sin(t * 1.15) + 0.018 * Math.sin(t * 2.3 + 1.2) + energy * 0.10;
+    // roop badalna: auto har 6 second, morph narmi se
+    if (autoMode && !document.body.classList.contains("intro")) {
+      formTimer += 1 / 60;
+      if (formTimer > 6) { formTimer = 0; autoIdx = (autoIdx + 1) % autoSeq.length; setForm(autoSeq[autoIdx], now); }
+    }
+    morph = Math.min(1, (now - morphStart) / 1600);
+    var morphE = morph * morph * (3 - 2 * morph);
+    var rotY = t * 0.20 + easeX * 0.9;
+    var rotX = 0.42 + Math.sin(t * 0.32) * 0.13 + easeY * 0.6;
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    // soft core glow
+    var glow = ox.createRadialGradient(CX, CY, 0, CX, CY, R * 1.55 * breathe);
+    glow.addColorStop(0, "rgba(45,212,191," + (0.20 + energy * 0.18) + ")");
+    glow.addColorStop(0.55, "rgba(232,193,90,0.10)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ox.fillStyle = glow;
+    ox.beginPath(); ox.arc(CX, CY, R * 1.55 * breathe, 0, Math.PI * 2); ox.fill();
+
+    // bonded body: solid-feeling sphere with clear edge + rim light
+    var bodyR = R * breathe * 1.02;
+    var body = ox.createRadialGradient(CX - bodyR*0.35, CY - bodyR*0.4, bodyR*0.1, CX, CY, bodyR);
+    body.addColorStop(0, "rgba(45,212,191,0.20)");
+    body.addColorStop(0.55, "rgba(10,26,51,0.55)");
+    body.addColorStop(0.88, "rgba(232,193,90,0.16)");
+    body.addColorStop(1, "rgba(232,193,90,0.34)");
+    var bodyAlpha = curForm === "orb" ? morphE : (curForm === "female" ? morphE * 0.16 : 1 - morphE);
+    ox.globalAlpha = Math.max(0, Math.min(1, bodyAlpha));
+    ox.fillStyle = body;
+    ox.beginPath(); ox.arc(CX, CY, bodyR, 0, Math.PI * 2); ox.fill();
+    ox.strokeStyle = "rgba(232,193,90," + (0.35 + energy*0.3) + ")";
+    ox.lineWidth = 1.4;
+    ox.beginPath(); ox.arc(CX, CY, bodyR, 0, Math.PI * 2); ox.stroke();
+    ox.strokeStyle = "rgba(45,212,191,0.28)";
+    ox.beginPath(); ox.arc(CX, CY, bodyR, Math.PI*0.9, Math.PI*1.65); ox.stroke();
+    ox.globalAlpha = 1;
+
+    if (curForm === "female") { // saaf silhouette: baal dono taraf + oval chehra
+      ox.globalAlpha = morphE;
+      [-1, 1].forEach(function (side) {
+        var hg = ox.createLinearGradient(CX, CY - R * 1.05, CX + side * R * 0.85, CY + R * 1.15);
+        hg.addColorStop(0, "rgba(232,176,106,0.30)");
+        hg.addColorStop(0.55, "rgba(217,119,155,0.24)");
+        hg.addColorStop(1, "rgba(190,24,73,0.10)");
+        ox.fillStyle = hg;
+        ox.beginPath();
+        ox.moveTo(CX, CY - R * 1.04);
+        ox.bezierCurveTo(CX + side * R * 0.55, CY - R * 1.02, CX + side * R * 0.82, CY - R * 0.55, CX + side * R * 0.80, CY + R * 0.05);
+        ox.bezierCurveTo(CX + side * R * 0.78, CY + R * 0.62, CX + side * R * 0.92, CY + R * 0.95, CX + side * R * 0.72, CY + R * 1.18);
+        ox.bezierCurveTo(CX + side * R * 0.48, CY + R * 0.92, CX + side * R * 0.44, CY + R * 0.35, CX + side * R * 0.42, CY - R * 0.30);
+        ox.bezierCurveTo(CX + side * R * 0.40, CY - R * 0.72, CX + side * R * 0.22, CY - R * 0.96, CX, CY - R * 1.04);
+        ox.fill();
+      });
+      var fg = ox.createRadialGradient(CX - R * 0.12, CY - R * 0.55, R * 0.08, CX, CY - R * 0.33, R * 0.68);
+      fg.addColorStop(0, "rgba(255,233,236,0.42)");
+      fg.addColorStop(0.7, "rgba(254,205,211,0.26)");
+      fg.addColorStop(1, "rgba(254,205,211,0.04)");
+      ox.fillStyle = fg;
+      ox.beginPath(); ox.ellipse(CX, CY - R * 0.33, R * 0.425, R * 0.60, 0, 0, Math.PI * 2); ox.fill();
+      ox.strokeStyle = "rgba(255,233,236,0.35)"; ox.lineWidth = 1.2;
+      ox.beginPath(); ox.ellipse(CX, CY - R * 0.33, R * 0.425, R * 0.60, 0, 0, Math.PI * 2); ox.stroke();
+      ox.globalAlpha = 1;
+    }
+    var drawn = [];
+    for (var j = 0; j < pts.length; j++) {
+      var p = pts[j];
+      var wob = p.rf * (1 + 0.018 * Math.sin(t * 2.1 + p.wob) + energy * 0.07 * Math.sin(t * 6 + p.wob));
+      var r = R * breathe * wob;
+      var x = r * Math.sin(p.phi) * Math.cos(p.theta);
+      var y = r * Math.cos(p.phi);
+      var z = r * Math.sin(p.phi) * Math.sin(p.theta);
+      // rotate Y then X
+      var x1 = x * cosY + z * sinY;
+      var z1 = -x * sinY + z * cosY;
+      var y2 = y * cosX - z1 * sinX;
+      var z2 = y * sinX + z1 * cosX;
+      var scale = 340 / (340 + z2);
+      var osx = CX + x1 * scale, osy = CY + y2 * scale;
+      var fsx = osx, fsy = osy;
+      if (curForm !== "orb" && formPts[curForm]) {
+        var fp = formPts[curForm][j];
+        var sway = Math.sin(t * 1.6 + p.wob) * R * 0.008;
+        var beat = curForm === "heart" ? 1 + 0.07 * Math.pow(Math.max(Math.sin(t * 3.4), 0), 3) + energy * 0.08 : 1;
+        fsx = CX + fp.x * R * 1.18 * beat + sway;
+        fsy = CY + fp.y * R * 1.18 * beat + Math.cos(t * 1.3 + p.wob) * R * 0.006;
+      }
+      var blend = curForm === "orb" ? 1 - morphE : morphE;
+      drawn.push({
+        sx: osx + (fsx - osx) * blend,
+        sy: osy + (fsy - osy) * blend,
+        z: z2 * (1 - blend),
+        size: p.size * scale * (curForm === "female" ? 1.55 : 1),
+        gold: p.gold,
+        zone: (curForm !== "orb" && formPts[curForm]) ? formPts[curForm][j].c : null
+      });
+    }
+    drawn.sort(function (a, b) { return b.z - a.z; });
+    for (var k = 0; k < drawn.length; k++) {
+      var d = drawn[k];
+      var depth = (d.z + R) / (2 * R);          // 0 front … 1 back
+      var alpha = 0.25 + 0.75 * (1 - depth);
+      if (d.gold) alpha *= 0.82 + 0.18 * Math.sin(t * 3 + d.sx * 0.05);
+      ox.globalAlpha = alpha;
+      if (curForm === "female") {
+        if (d.zone === "face") { ox.fillStyle = d.gold ? "#ffe9ec" : "#fecdd3"; ox.shadowColor = "rgba(254,205,211,.75)"; }
+        else if (d.zone === "hair") { ox.fillStyle = d.gold ? "#e8b06a" : "#d9779b"; ox.shadowColor = "rgba(232,176,106,.8)"; }
+        else { ox.fillStyle = d.gold ? "#f9a8d4" : "#f472b6"; ox.shadowColor = "rgba(249,168,212,.8)"; }
+      }
+      else if (curForm === "heart") { ox.fillStyle = d.gold ? "#fb7185" : "#e8c15a"; ox.shadowColor = "rgba(251,113,133,.8)"; }
+      else if (curForm === "name") { ox.fillStyle = d.gold ? "#e8c15a" : "#f5d98b"; ox.shadowColor = "rgba(232,193,90,.9)"; }
+      else { ox.fillStyle = d.gold ? "#e8c15a" : "#2dd4bf"; ox.shadowColor = d.gold ? "rgba(232,193,90,.8)" : "rgba(45,212,191,.8)"; }
+      ox.shadowBlur = 6 * (1 - depth) + energy * 8;
+      ox.beginPath(); ox.arc(d.sx, d.sy, Math.max(d.size, 0.4), 0, Math.PI * 2); ox.fill();
+    }
+    ox.globalAlpha = 1; ox.shadowBlur = 0;
+
+    // bonds: front particles jure hue — aik hi jism lage
+    ox.lineWidth = 0.6;
+    for (var b1 = 0; b1 < drawn.length; b1 += 4) {
+      var d1 = drawn[b1];
+      if ((d1.z + R) / (2 * R) > 0.42) continue;
+      for (var b2 = b1 + 4; b2 < Math.min(b1 + 90, drawn.length); b2 += 4) {
+        var d2 = drawn[b2];
+        if ((d2.z + R) / (2 * R) > 0.42) continue;
+        var dx = d1.sx - d2.sx, dy = d1.sy - d2.sy, dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < R * 0.17) {
+          ox.strokeStyle = "rgba(167,243,234," + (0.14 * (1 - dist / (R * 0.17))) + ")";
+          ox.beginPath(); ox.moveTo(d1.sx, d1.sy); ox.lineTo(d2.sx, d2.sy); ox.stroke();
+        }
+      }
+    }
+
+    // character face: sirf orb/female roop mein
+    if (curForm === "orb" || curForm === "female") {
+    ox.globalAlpha = morphE;
+    var speakingNow = orbStageEl && orbStageEl.classList.contains("speaking");
+    var listeningNow = orbStageEl && orbStageEl.classList.contains("listening");
+    var isF = curForm === "female";
+    var faceX = CX + easeX * R * 0.22;
+    var faceY = CY + (isF ? -R * 0.33 : -R * 0.05) + easeY * R * 0.16 + (listeningNow ? R * 0.045 : 0) + Math.sin(t * 1.15) * R * 0.012;
+    var blink = (t % 4.3) > 4.14 ? 0.12 : 1;
+    ox.save();
+    if (isF) { // sar ka halka jhukao: sunte waqt zyada, warna narm sway
+      ox.translate(faceX, faceY);
+      ox.rotate((listeningNow ? 0.07 : 0.018 * Math.sin(t * 0.8)) + easeX * 0.05);
+      ox.translate(-faceX, -faceY);
+    }
+    if (isF) {
+      var fEyeGap = R * 0.165, fEyeY = faceY - R * 0.10;
+      // gaalon ki narm gulabi chamak (blush)
+      [-1, 1].forEach(function (side) {
+        var bx = faceX + side * R * 0.24, by = faceY + R * 0.10;
+        var bg = ox.createRadialGradient(bx, by, 0, bx, by, R * 0.15);
+        bg.addColorStop(0, "rgba(244,114,182,0.34)"); bg.addColorStop(1, "rgba(244,114,182,0)");
+        ox.fillStyle = bg; ox.beginPath(); ox.arc(bx, by, R * 0.15, 0, Math.PI * 2); ox.fill();
+      });
+      [-1, 1].forEach(function (side) {
+        var ex = faceX + side * fEyeGap + easeX * R * 0.03;
+        // bhavein: saaf kaman (arch)
+        ox.strokeStyle = "rgba(146,64,54,0.9)"; ox.lineWidth = Math.max(R * 0.020, 1.6); ox.lineCap = "round";
+        ox.beginPath();
+        ox.moveTo(ex - side * R * 0.085, fEyeY - R * 0.085);
+        ox.quadraticCurveTo(ex, fEyeY - R * 0.145, ex + side * R * 0.095, fEyeY - R * 0.075);
+        ox.stroke();
+        // aankh: bari badam (almond) shakal, safed + iris + chamak
+        var ew = R * 0.088, eh = R * 0.052 * blink * (listeningNow ? 1.18 : 1);
+        ox.fillStyle = "rgba(255,255,255,0.96)";
+        ox.beginPath(); ox.ellipse(ex, fEyeY, ew, Math.max(eh, 1.2), 0, 0, Math.PI * 2); ox.fill();
+        if (blink > 0.5) {
+          var ig = ox.createRadialGradient(ex, fEyeY, 0, ex, fEyeY, R * 0.045);
+          ig.addColorStop(0, "#134e4a"); ig.addColorStop(0.65, "#0f766e"); ig.addColorStop(1, "#042f2e");
+          ox.fillStyle = ig;
+          ox.beginPath(); ox.arc(ex + easeX * R * 0.02, fEyeY, R * 0.040, 0, Math.PI * 2); ox.fill();
+          ox.fillStyle = "#0b1220";
+          ox.beginPath(); ox.arc(ex + easeX * R * 0.02, fEyeY, R * 0.019, 0, Math.PI * 2); ox.fill();
+          ox.fillStyle = "#ffffff";
+          ox.beginPath(); ox.arc(ex + easeX * R * 0.02 + R * 0.014, fEyeY - R * 0.015, R * 0.010, 0, Math.PI * 2); ox.fill();
+        }
+        // palkein: upar wali lakeer + bahir ki taraf 3 lashes
+        ox.strokeStyle = "rgba(60,24,32,0.95)"; ox.lineWidth = Math.max(R * 0.016, 1.4);
+        ox.beginPath();
+        ox.moveTo(ex - ew, fEyeY);
+        ox.quadraticCurveTo(ex, fEyeY - eh * 1.9, ex + ew, fEyeY);
+        ox.stroke();
+        for (var l = 0; l < 3; l++) {
+          var lx = ex + side * ew * (0.55 + l * 0.22), ly = fEyeY - eh * (1.15 - l * 0.28);
+          ox.beginPath(); ox.moveTo(lx, ly);
+          ox.lineTo(lx + side * R * 0.030, ly - R * 0.034); ox.stroke();
+        }
+      });
+      // naak: halki saaf lakeer
+      ox.strokeStyle = "rgba(190,110,95,0.75)"; ox.lineWidth = Math.max(R * 0.013, 1.2); ox.lineCap = "round";
+      ox.beginPath();
+      ox.moveTo(faceX + R * 0.012, faceY - R * 0.015);
+      ox.quadraticCurveTo(faceX + R * 0.030, faceY + R * 0.075, faceX - R * 0.006, faceY + R * 0.105);
+      ox.quadraticCurveTo(faceX + R * 0.028, faceY + R * 0.125, faceX + R * 0.045, faceY + R * 0.105);
+      ox.stroke();
+      // hont: bhare hue, bolte waqt khulte/band hote hain
+      var lipY = faceY + R * 0.265;
+      var lipOpen = (speakingNow || energy > 0.45)
+        ? R * (0.020 + 0.045 * Math.abs(Math.sin(t * 10.5)) * (0.45 + energy)) : R * 0.006;
+      var lipW = R * 0.115;
+      ox.fillStyle = "rgba(190,24,73,0.92)";
+      ox.beginPath(); // upar wala hont
+      ox.moveTo(faceX - lipW, lipY);
+      ox.quadraticCurveTo(faceX - lipW * 0.38, lipY - R * 0.045, faceX, lipY - R * 0.020);
+      ox.quadraticCurveTo(faceX + lipW * 0.38, lipY - R * 0.045, faceX + lipW, lipY);
+      ox.quadraticCurveTo(faceX, lipY + lipOpen * 0.4, faceX - lipW, lipY);
+      ox.fill();
+      ox.fillStyle = "rgba(225,29,72,0.95)";
+      ox.beginPath(); // neeche wala hont
+      ox.moveTo(faceX - lipW, lipY);
+      ox.quadraticCurveTo(faceX, lipY + lipOpen + R * 0.055, faceX + lipW, lipY);
+      ox.quadraticCurveTo(faceX, lipY + lipOpen * 0.4, faceX - lipW, lipY);
+      ox.fill();
+      if (lipOpen > R * 0.018) { // munh ka andar wala hissa
+        ox.fillStyle = "rgba(80,7,36,0.9)";
+        ox.beginPath(); ox.ellipse(faceX, lipY + lipOpen * 0.35, lipW * 0.62, lipOpen * 0.55, 0, 0, Math.PI * 2); ox.fill();
+      }
+      // muskurahat ke kinare
+      ox.strokeStyle = "rgba(190,24,73,0.65)"; ox.lineWidth = Math.max(R * 0.011, 1.1);
+      [-1, 1].forEach(function (side) {
+        ox.beginPath();
+        ox.moveTo(faceX + side * lipW, lipY);
+        ox.quadraticCurveTo(faceX + side * (lipW + R * 0.030), lipY - R * 0.012, faceX + side * (lipW + R * 0.045), lipY - R * 0.030);
+        ox.stroke();
+      });
+    } else {
+    var eyeGap = R * 0.30, eyeY = faceY - R * 0.10;
+    var eyeH = R * 0.075 * blink * (listeningNow ? 1.25 : 1);
+    [-1, 1].forEach(function (side) {
+      var ex = faceX + side * eyeGap;
+      var eg = ox.createRadialGradient(ex, eyeY, 0, ex, eyeY, R * 0.16);
+      eg.addColorStop(0, "rgba(255,255,255,0.95)");
+      eg.addColorStop(0.35, "rgba(167,243,234,0.75)");
+      eg.addColorStop(1, "rgba(45,212,191,0)");
+      ox.fillStyle = eg;
+      ox.beginPath(); ox.ellipse(ex, eyeY, R * 0.085, Math.max(eyeH, 1.2), 0, 0, Math.PI * 2); ox.fill();
+      ox.fillStyle = "#ffffff";
+      ox.beginPath(); ox.ellipse(ex, eyeY, R * 0.032, Math.max(eyeH * 0.55, 0.8), 0, 0, Math.PI * 2); ox.fill();
+    });
+    var mouthY = faceY + R * 0.24;
+    if (speakingNow || energy > 0.45) {
+      ox.strokeStyle = "rgba(232,193,90,0.9)"; ox.lineWidth = 2.4; ox.lineCap = "round";
+      for (var m = -3; m <= 3; m++) {
+        var mh = R * (0.035 + 0.075 * Math.abs(Math.sin(t * 11 + m * 1.3)) * (0.4 + energy));
+        ox.beginPath();
+        ox.moveTo(faceX + m * R * 0.075, mouthY - mh);
+        ox.lineTo(faceX + m * R * 0.075, mouthY + mh);
+        ox.stroke();
+      }
+    } else {
+      ox.strokeStyle = "rgba(232,193,90,0.65)"; ox.lineWidth = 2.2; ox.lineCap = "round";
+      ox.beginPath();
+      ox.arc(faceX, mouthY - R * 0.10, R * 0.17, Math.PI * 0.22, Math.PI * 0.78);
+      ox.stroke();
+    }
+    }
+    ox.restore();
+    ox.globalAlpha = 1;
+    }
+    // expanding pulse ring when a task is sent / voice plays
+    if (pulse > 0) {
+      pulse -= 0.012;
+      var pr = R * (1.25 + (1 - pulse) * 0.85);
+      ox.globalAlpha = Math.max(pulse, 0) * 0.55;
+      ox.strokeStyle = "#e8c15a"; ox.lineWidth = 1.5;
+      ox.beginPath(); ox.arc(CX, CY, pr, 0, Math.PI * 2); ox.stroke();
+      ox.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- Task routing (preview) ---------- */
+  var routes = [
+    { keys: ["ssms", "school management", "gr book", "sale", "offer"], room: "SSMS Room" },
+    { keys: ["social", "facebook", "instagram", "threads", "post"], room: "Social Room" },
+    { keys: ["school", "email", "outreach"], room: "SSMS Room" },
+    { keys: ["du", "package", "uae", "internet"], room: "du Packages Room" },
+    { keys: ["studyhive", "chapter", "blog", "notes"], room: "StudyHive Room" },
+    { keys: ["video", "youtube", "short"], room: "Video Room" },
+    { keys: ["website", "site", "nutrifuel", "health"], room: "Website Room" }
+  ];
+  var input = document.getElementById("task");
+  var reply = document.getElementById("reply");
+
+  function sendTask(text) {
+    text = (text || "").trim();
+    if (!text) { reply.textContent = "Pehle kaam likhein, Fayaz."; return; }
+    energy = 1; pulse = 1;
+    var low = text.toLowerCase(), room = "Spark";
+    for (var i = 0; i < routes.length; i++) {
+      for (var j = 0; j < routes[i].keys.length; j++) {
+        if (low.indexOf(routes[i].keys[j]) !== -1) { room = routes[i].room; break; }
+      }
+      if (room !== "Spark") break;
+    }
+    input.value = "";
+    flashRoom(room);
+    var plain = "Samajh gaya, Fayaz. Ye kaam " + room + " ko jayega: “" + text + "”";
+    speakText("Samajh gaya, Fayaz. Ye kaam " + room + " ko jayega.");
+    var i = 0;
+    reply.innerHTML = "<span class='cursor'></span>";
+    var typer = setInterval(function () {
+      i += 2;
+      var shown = plain.slice(0, i).replace(/</g, "&lt;")
+        .replace(room, "<span class='room'>" + room + "</span>");
+      reply.innerHTML = shown + "<span class='cursor'></span>";
+      if (i >= plain.length) {
+        clearInterval(typer);
+        reply.innerHTML = shown +
+          "<br><span style='color:rgba(255,255,255,.55);font-size:13px'>Preview hai — asal kaam approve honay par shuru hoga.</span>";
+      }
+    }, 24);
+  }
+
+  document.getElementById("send").addEventListener("click", function () { sendTask(input.value); });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") sendTask(input.value); });
+  /* ---------- Voice: "I am here, Fayaz" (browser voice) ---------- */
+  var voiceBtn = document.getElementById("voiceBtn");
+  var stage = document.querySelector(".orb-stage");
+  voiceBtn.addEventListener("click", function () { speakText("I am here, Fayaz."); return;
+    energy = 1; pulse = 1;
+    if (!("speechSynthesis" in window)) {
+      reply.textContent = "Is browser mein awaz nahi chal sakti, Fayaz.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance("I am here, Fayaz.");
+    u.lang = "en-US"; u.rate = 0.88; u.pitch = 0.85;
+    var voices = window.speechSynthesis.getVoices();
+    for (var v = 0; v < voices.length; v++) {
+      if (/en[-_]US/i.test(voices[v].lang) && /male|david|daniel|google us english/i.test(voices[v].name)) {
+        u.voice = voices[v]; break;
+      }
+    }
+    u.onstart = function () { voiceBtn.classList.add("speaking"); stage.classList.add("speaking"); energy = 1; };
+    u.onend = u.onerror = function () { voiceBtn.classList.remove("speaking"); stage.classList.remove("speaking"); };
+    window.speechSynthesis.speak(u);
+  });
+
+  var chips = document.querySelectorAll(".chip");
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener("click", function () { sendTask(this.getAttribute("data-t")); });
+  }
+
+  /* ---------- Awaz mein jawab (orb bolte waqt chamakta hai) ---------- */
+  var stageEl = document.querySelector(".orb-stage");
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = /[\u0600-\u06FF]/.test(text) ? "ur-PK" : "en-US";
+    u.rate = 0.92; u.pitch = 0.88;
+    var keepAlive = null;
+    u.onstart = function () {
+      stageEl.classList.add("speaking"); energy = 1; pulse = 1;
+      keepAlive = setInterval(function () { energy = Math.max(energy, 0.75); }, 350);
+    };
+    u.onboundary = function () { energy = 1; };
+    u.onend = u.onerror = function () {
+      stageEl.classList.remove("speaking");
+      if (keepAlive) clearInterval(keepAlive);
+    };
+    window.speechSynthesis.speak(u);
+  }
+  function flashRoom(room) {
+    var cards = document.querySelectorAll(".stat[data-room]");
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].getAttribute("data-room") === room) {
+        cards[i].classList.add("flash");
+        (function (card) { setTimeout(function () { card.classList.remove("flash"); }, 3200); })(cards[i]);
+      }
+    }
+  }
+
+  /* ---------- Bol kar kaam dein (mic) ---------- */
+  var micBtn = document.getElementById("micBtn");
+  var listenState = document.getElementById("listenState");
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recog = null, listening = false;
+  micBtn.addEventListener("click", function () {
+    if (!SR) {
+      listenState.textContent = "Is browser mein bol kar kaam nahi chal sakta, Fayaz — Chrome mein kholein ya likh kar dein.";
+      return;
+    }
+    if (listening && recog) { recog.stop(); return; }
+    recog = new SR();
+    recog.lang = "ur-PK";
+    recog.interimResults = true;
+    recog.maxAlternatives = 1;
+    var finalText = "";
+    recog.onstart = function () {
+      listening = true;
+      micBtn.classList.add("listening");
+      stageEl.classList.add("listening");
+      energy = 0.8;
+      listenState.textContent = "Sun raha hoon, Fayaz… boliye.";
+    };
+    recog.onresult = function (e) {
+      var interim = "";
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+        else interim += e.results[i][0].transcript;
+      }
+      input.value = finalText + interim;
+      energy = 1;
+    };
+    recog.onerror = function (e) {
+      var msg = "Awaz samajh nahi ayi, Fayaz — dobara boliye ya likh kar dein.";
+      if (e.error === "not-allowed" || e.error === "service-not-allowed")
+        msg = "Mic ki ijazat nahi mili, Fayaz — browser mein mic Allow karein, phir boliye.";
+      else if (e.error === "no-speech")
+        msg = "Kuch sunai nahi diya, Fayaz — mic ke qareeb boliye.";
+      else if (e.error === "network")
+        msg = "Bol kar kaam ke liye internet chahiye, Fayaz — likh kar bhi de sakte hain.";
+      listenState.textContent = msg;
+    };
+    recog.onend = function () {
+      listening = false;
+      micBtn.classList.remove("listening");
+      stageEl.classList.remove("listening");
+      if (finalText.trim()) {
+        listenState.textContent = "";
+        sendTask(finalText);
+      } else if (listenState.textContent.indexOf("Sun raha") === 0) {
+        listenState.textContent = "Kuch sunai nahi diya, Fayaz — dobara boliye ya likh kar dein.";
+      }
+    };
+    try { recog.start(); } catch (err) {
+      listenState.textContent = "Mic shuru nahi hua, Fayaz — dobara dabayein.";
+    }
+  });
+
+  /* ---------- Teaser intro: Coming soon -> I am here, Fayaz -> system ---------- */
+  var teaser = document.getElementById("teaserText");
+  var enterBtn = document.getElementById("enterBtn");
+  setTimeout(function () { teaser.classList.add("show"); energy = 0.7; }, 500);
+  setTimeout(function () {
+    teaser.classList.remove("show");
+    setTimeout(function () {
+      teaser.innerHTML = "I am here, <span class='gold'>Fayaz.</span>";
+      teaser.classList.add("show");
+      energy = 1; pulse = 1;
+      enterBtn.classList.add("ready");
+    }, 650);
+  }, 2600);
+  enterBtn.addEventListener("click", function () {
+    document.body.classList.remove("intro");
+    document.getElementById("mainH1").style.display = "";
+    document.getElementById("mainSub").style.display = "";
+    var parts = document.querySelectorAll(".ask, .status, .note, .voice-btn, .form-btns, #mainH1, #mainSub");
+    for (var i = 0; i < parts.length; i++) parts[i].classList.add("fade-in");
+    setTimeout(sizeOrb, 850);
+    energy = 1; pulse = 1;
+    speakText("I am here, Fayaz.");
+    input.focus();
+  });
+})();
+</script>
+
+<script>
+(function(){
+ var ask=document.querySelector('.ask'),slot=document.getElementById('chatAsk');
+ if(ask&&slot)slot.appendChild(ask);
+ var hist=document.getElementById('chatHistory');
+ function addMsg(t,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=t;hist.appendChild(d);hist.scrollTop=hist.scrollHeight;}
+ document.getElementById('send').addEventListener('click',function(){var v=document.getElementById('task').value.trim();if(v)addMsg(v,'me');});
+ var reply=document.getElementById('reply'),last='';
+ new MutationObserver(function(){var t=reply.textContent.trim();if(t&&t!==last&&t.indexOf('Samajh gaya')===0){last=t;addMsg(t,'ai');}}).observe(reply,{childList:true,subtree:true,characterData:true});
+ document.querySelectorAll('.persona button').forEach(function(b){b.addEventListener('click',function(){
+   document.querySelectorAll('.persona button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');
+   addMsg('Shakhsiyat badal gayi: '+b.getAttribute('data-p')+' mode, Fayaz.','ai');});});
+ var ptt=document.getElementById('pttBtn'),mic=document.getElementById('micBtn');
+ ptt.addEventListener('pointerdown',function(){mic.click();ptt.textContent='🔴 Sun raha hoon… chhorne par rukega';});
+ ptt.addEventListener('pointerup',function(){ptt.textContent='🎤 Dabaa kar bolen (push-to-talk)';});
+})();
+</script>
+</body>
+</html>
