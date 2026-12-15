@@ -67,7 +67,7 @@ h2{margin:24px 0 12px;font-size:20px} h2 span{color:#e8c15a}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="logo">Shizcon <span>AI Manager</span></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="voiceBtn" id="voiceBtn">🔊 Awaaz ON</button><div class="badge">ASAL QUEUE LIVE</div></div></div>
+  <div class="top"><div class="logo">Shizcon <span>AI Manager</span></div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="voiceBtn" id="voiceBtn">🔊 Awaaz chalao</button><div class="badge">ASAL QUEUE LIVE</div></div></div>
   <div class="warn">✅ Kaam yahan se <b>asal queue</b> mein jata hai. Spark queue check karke kaam concerned agent ko dega, agent ki update yahin dikhegi. Publish / live karne se pehle <b>approval Muse chat mein</b> li jayegi — yahan ka button akela kaafi nahi.<br>🔊 <b>Awaaz ke liye page par pehli dafa kahin bhi tap karein</b> — browser ka rule hai, tap se pehle awaaz nahi nikalti. Phir Manager har update bol kar sunayegi.</div>
 
   <section class="manager" id="managerCard">
@@ -156,12 +156,13 @@ function unlockVoice(greet){
   if('speechSynthesis' in window)speechSynthesis.resume();
   if(greet&&voiceOn)speak('Assalam o alaikum Fayaz, main Manager hoon. Awaaz chalu ho gayi hai. Kaam bataein, main sahi agent ko forward karke har update bol kar dungi.');
 }
-document.addEventListener('pointerdown',()=>unlockVoice(false),{once:true});
+document.addEventListener('pointerdown',()=>{unlockVoice(true);document.getElementById('voiceBtn').textContent='🔊 Awaaz ON';},{once:true});
 document.getElementById('voiceBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 document.getElementById('voiceBtn').onclick=e=>{
   e.stopPropagation();
-  voiceOn=!voiceOn;
   const b=document.getElementById('voiceBtn');
+  if(!voiceUnlocked){voiceOn=true;unlockVoice(true);b.textContent='🔊 Awaaz ON';b.classList.remove('off');return;}
+  voiceOn=!voiceOn;
   b.textContent=voiceOn?'🔊 Awaaz ON':'🔇 Awaaz OFF';
   b.classList.toggle('off',!voiceOn);
   if(voiceOn){voiceUnlocked=false;unlockVoice(true);}
